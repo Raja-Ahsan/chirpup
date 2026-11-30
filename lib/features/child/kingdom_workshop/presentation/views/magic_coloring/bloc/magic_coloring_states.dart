@@ -1,7 +1,9 @@
 import 'dart:ui' as ui;
 import 'package:chirp_up_app/features/child/kingdom_workshop/presentation/views/magic_coloring/bloc/magic_coloring_events.dart';
 import 'package:chirp_up_app/features/child/kingdom_workshop/presentation/views/magic_coloring/data/config/coloring_capability_config.dart';
-import 'package:chirp_up_app/features/child/kingdom_workshop/presentation/views/magic_coloring/data/models/my_drawing_entry_model.dart';
+import 'package:chirp_up_app/features/child/kingdom_workshop/presentation/views/magic_coloring/data/models/book_mark_model.dart';
+import 'package:chirp_up_app/features/child/kingdom_workshop/presentation/views/magic_coloring/data/models/book_model.dart';
+import 'package:chirp_up_app/features/child/kingdom_workshop/presentation/views/magic_coloring/data/models/complete_game_result_model.dart';
 import 'package:chirp_up_app/features/child/kingdom_workshop/presentation/views/magic_coloring/data/models/palette_color_model.dart';
 import 'package:chirp_up_app/features/child/kingdom_workshop/presentation/views/magic_coloring/data/models/sketch_category_model.dart';
 import 'package:chirp_up_app/features/child/kingdom_workshop/presentation/views/magic_coloring/data/models/sketch_template_model.dart';
@@ -42,15 +44,29 @@ class MagicColoringStates extends Equatable {
   final bool isLoading;
   final String childId;
   final String characterId;
+  final String childSlug;
   final bool hasSeenOnboarding;
   final AgeGroup ageGroup;
   final String? errorMessage;
+
+  // ── Game / books (API) ──
+  final int? gameCategoryId;
+  final int? gameId;
+  final int? yearId;
+  final List<BookModel> books;
+  final bool isBooksLoading;
+  final bool booksFailed;
+  final int? selectedBookId; // 👈 naya: tap hui book (age 1-2 mein null)
+
+  // ── Sketches (API) ──
   final bool isSketchesLoading;
+  final bool sketchesFailed; // 👈 naya
   final List<SketchCategoryModel> sketchCategories;
   final List<SketchTemplateModel> sketches;
   final String? selectedCategoryId;
+
   final bool isMyDrawingsLoading;
-  final List<MyDrawingEntryModel> myDrawings;
+  final List<BookmarkModel> myDrawings;
 
   // ── Coloring canvas state ──
   final ColoringCanvasStatus canvasStatus;
@@ -70,14 +86,34 @@ class MagicColoringStates extends Equatable {
   final ui.Image? backgroundMask;
   final PaletteColor? backgroundPalette;
 
+  // ── Complete game (API) ──
+  final int? apiCategoryId; // start_game ke game.category.id se
+  final bool isCompleting;
+  final CompleteGameResultModel? completeResult;
+  final String? completeErrorMessage;
+
+  // ── Bookmark (API) ──
+  final String? myDrawingsError; // list fetch fail
+  final BookmarkOp bookmarkBusyOp; // save / update / delete chal raha hai
+  final BookmarkActionResult? bookmarkResult; // aakhri action ka result
+
   const MagicColoringStates({
     this.isLoading = true,
     this.childId = '',
     this.characterId = '',
+    this.childSlug = '',
     this.hasSeenOnboarding = false,
     this.ageGroup = AgeGroup.age5to6,
     this.errorMessage,
+    this.gameCategoryId,
+    this.gameId,
+    this.yearId,
+    this.books = const [],
+    this.isBooksLoading = true,
+    this.booksFailed = false,
+    this.selectedBookId,
     this.isSketchesLoading = false,
+    this.sketchesFailed = false,
     this.sketchCategories = const [],
     this.sketches = const [],
     this.selectedCategoryId,
@@ -99,6 +135,13 @@ class MagicColoringStates extends Equatable {
     this.backgroundPalette,
     this.isMyDrawingsLoading = false,
     this.myDrawings = const [],
+    this.apiCategoryId,
+    this.isCompleting = false,
+    this.completeResult,
+    this.completeErrorMessage,
+    this.myDrawingsError,
+    this.bookmarkBusyOp = BookmarkOp.none,
+    this.bookmarkResult,
   });
 
   List<SketchTemplateModel> get sketchesForSelectedCategory {
@@ -110,10 +153,20 @@ class MagicColoringStates extends Equatable {
     bool? isLoading,
     String? childId,
     String? characterId,
+    String? childSlug,
     bool? hasSeenOnboarding,
     AgeGroup? ageGroup,
     String? errorMessage,
+    int? gameCategoryId,
+    int? gameId,
+    int? yearId,
+    List<BookModel>? books,
+    bool? isBooksLoading,
+    bool? booksFailed,
+    int? selectedBookId,
+    bool clearSelectedBook = false,
     bool? isSketchesLoading,
+    bool? sketchesFailed,
     List<SketchCategoryModel>? sketchCategories,
     List<SketchTemplateModel>? sketches,
     String? selectedCategoryId,
@@ -137,16 +190,37 @@ class MagicColoringStates extends Equatable {
     PaletteColor? backgroundPalette,
     bool clearBackgroundPalette = false,
     bool? isMyDrawingsLoading,
-    List<MyDrawingEntryModel>? myDrawings,
+    List<BookmarkModel>? myDrawings,
+    int? apiCategoryId,
+    bool? isCompleting,
+    CompleteGameResultModel? completeResult,
+    bool clearCompleteResult = false,
+    String? completeErrorMessage,
+    bool clearCompleteError = false,
+    String? myDrawingsError,
+    bool clearMyDrawingsError = false,
+    BookmarkOp? bookmarkBusyOp,
+    BookmarkActionResult? bookmarkResult,
+    bool clearBookmarkResult = false,
   }) {
     return MagicColoringStates(
       isLoading: isLoading ?? this.isLoading,
       childId: childId ?? this.childId,
       characterId: characterId ?? this.characterId,
+      childSlug: childSlug ?? this.childSlug,
       hasSeenOnboarding: hasSeenOnboarding ?? this.hasSeenOnboarding,
       ageGroup: ageGroup ?? this.ageGroup,
       errorMessage: errorMessage,
+      gameCategoryId: gameCategoryId ?? this.gameCategoryId,
+      gameId: gameId ?? this.gameId,
+      yearId: yearId ?? this.yearId,
+      books: books ?? this.books,
+      isBooksLoading: isBooksLoading ?? this.isBooksLoading,
+      booksFailed: booksFailed ?? this.booksFailed,
+      selectedBookId:
+          clearSelectedBook ? null : (selectedBookId ?? this.selectedBookId),
       isSketchesLoading: isSketchesLoading ?? this.isSketchesLoading,
+      sketchesFailed: sketchesFailed ?? this.sketchesFailed,
       sketchCategories: sketchCategories ?? this.sketchCategories,
       sketches: sketches ?? this.sketches,
       selectedCategoryId: selectedCategoryId ?? this.selectedCategoryId,
@@ -168,6 +242,19 @@ class MagicColoringStates extends Equatable {
       backgroundPalette: clearBackgroundPalette ? null : (backgroundPalette ?? this.backgroundPalette),
       isMyDrawingsLoading: isMyDrawingsLoading ?? this.isMyDrawingsLoading,
       myDrawings: myDrawings ?? this.myDrawings,
+      apiCategoryId: apiCategoryId ?? this.apiCategoryId,
+      isCompleting: isCompleting ?? this.isCompleting,
+      completeResult:
+          clearCompleteResult ? null : (completeResult ?? this.completeResult),
+      completeErrorMessage: clearCompleteError
+          ? null
+          : (completeErrorMessage ?? this.completeErrorMessage),
+      myDrawingsError: clearMyDrawingsError
+          ? null
+          : (myDrawingsError ?? this.myDrawingsError),
+      bookmarkBusyOp: bookmarkBusyOp ?? this.bookmarkBusyOp,
+      bookmarkResult:
+          clearBookmarkResult ? null : (bookmarkResult ?? this.bookmarkResult),
     );
   }
 
@@ -176,10 +263,19 @@ class MagicColoringStates extends Equatable {
         isLoading,
         childId,
         characterId,
+        childSlug,
         hasSeenOnboarding,
         ageGroup,
         errorMessage,
+        gameCategoryId,
+        gameId,
+        yearId,
+        books,
+        isBooksLoading,
+        booksFailed,
+        selectedBookId,
         isSketchesLoading,
+        sketchesFailed,
         sketchCategories,
         sketches,
         selectedCategoryId,
@@ -201,5 +297,12 @@ class MagicColoringStates extends Equatable {
         backgroundPalette,
         isMyDrawingsLoading,
         myDrawings,
+        apiCategoryId,
+        isCompleting,
+        completeResult,
+        completeErrorMessage,
+        myDrawingsError,
+        bookmarkBusyOp,
+        bookmarkResult,
       ];
 }

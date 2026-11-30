@@ -25,4 +25,10 @@ class ApiConstants {
   // games
   static const String getGames = '/games';
   static const String getGameCategories = '/game-categories';
+
+  // coloring game 
+  static const String getGameTypes = '/game-types';
+  static const String startGame = '/start_game';
+  static const String completeGame = '/complete-game';
+  static const String bookmark = '/bookmark';
 }

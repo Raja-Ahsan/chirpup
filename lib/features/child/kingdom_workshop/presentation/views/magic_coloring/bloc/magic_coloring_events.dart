@@ -1,3 +1,4 @@
+import 'dart:typed_data';
 import 'package:chirp_up_app/features/child/kingdom_workshop/presentation/views/magic_coloring/data/models/palette_color_model.dart';
 import 'package:equatable/equatable.dart';
 import 'package:flutter/material.dart';
@@ -11,9 +12,31 @@ abstract class MagicColoringEvent extends Equatable {
 class MagicColoringStarted extends MagicColoringEvent {
   final String childId;
   final String characterId;
-  const MagicColoringStarted(this.childId, this.characterId);
+  final String childSlug;
+  final int gameCategoryId;
+  final int gameId;
+  final int? yearId;
+  const MagicColoringStarted(
+    this.childId,
+    this.characterId, {
+    this.childSlug = '',
+    required this.gameCategoryId,
+    required this.gameId,
+    this.yearId,
+  });
   @override
-  List<Object?> get props => [childId, characterId];
+  List<Object?> get props => [
+    childId,
+    characterId,
+    childSlug,
+    gameCategoryId,
+    gameId,
+    yearId,
+  ];
+}
+
+class BooksRequested extends MagicColoringEvent {
+  const BooksRequested();
 }
 
 class OnboardingCompleted extends MagicColoringEvent {
@@ -48,6 +71,17 @@ class MyDrawingDeleteRequested extends MagicColoringEvent {
   List<Object?> get props => [drawingId];
 }
 
+class BookSelected extends MagicColoringEvent {
+  final int bookId;
+  const BookSelected(this.bookId);
+  @override
+  List<Object?> get props => [bookId];
+}
+
+class SketchesRequested extends MagicColoringEvent {
+  const SketchesRequested();
+}
+
 // ═══════════════════════════════════════════════
 // ── Coloring canvas events ──
 // ═══════════════════════════════════════════════
@@ -55,11 +89,31 @@ class MyDrawingDeleteRequested extends MagicColoringEvent {
 enum ColoringToolMode { brush, bucket, glitterPen, eraser }
 
 class ColoringImageLoaded extends MagicColoringEvent {
-  final String sketchId;
+  final String sketchId; // sketch image id (jaise 98)
   final String assetPath;
-  const ColoringImageLoaded({required this.sketchId, required this.assetPath});
+
+  // 👇 naya — sketch type id (jaise 20), progress GET ke liye
+  final String? sketchTypeId;
+
+  // 👇 naya — bookmark se edit: server ki coloured image + css_style_json
+  final String? initialImageUrl;
+  final Map<String, dynamic>? initialCssStyle;
+
+  const ColoringImageLoaded({
+    required this.sketchId,
+    required this.assetPath,
+    this.sketchTypeId,
+    this.initialImageUrl,
+    this.initialCssStyle,
+  });
   @override
-  List<Object?> get props => [sketchId, assetPath];
+  List<Object?> get props => [
+    sketchId,
+    assetPath,
+    sketchTypeId,
+    initialImageUrl,
+    initialCssStyle,
+  ];
 }
 
 class ColoringToolChanged extends MagicColoringEvent {
@@ -129,4 +183,50 @@ class ColoringColorPickedFromCanvas extends MagicColoringEvent {
 
 class ColoringBackgroundFillRequested extends MagicColoringEvent {
   const ColoringBackgroundFillRequested();
+}
+
+class ColoringCompleteRequested extends MagicColoringEvent {
+  final Uint8List pngBytes;
+  final int sketchId;
+  final int sketchImageId;
+  const ColoringCompleteRequested({
+    required this.pngBytes,
+    required this.sketchId,
+    required this.sketchImageId,
+  });
+  @override
+  List<Object?> get props => [sketchId, sketchImageId, pngBytes.length];
+}
+
+class ColoringBookmarkRequested extends MagicColoringEvent {
+  final Uint8List pngBytes;
+  final int sketchId;
+  final int sketchImageId;
+  const ColoringBookmarkRequested({
+    required this.pngBytes,
+    required this.sketchId,
+    required this.sketchImageId,
+  });
+  @override
+  List<Object?> get props => [sketchId, sketchImageId, pngBytes.length];
+}
+
+class ColoringBookmarkUpdateRequested extends MagicColoringEvent {
+  final int bookmarkId;
+  final Uint8List pngBytes;
+  final int sketchId;
+  final int sketchImageId;
+  const ColoringBookmarkUpdateRequested({
+    required this.bookmarkId,
+    required this.pngBytes,
+    required this.sketchId,
+    required this.sketchImageId,
+  });
+  @override
+  List<Object?> get props => [
+    bookmarkId,
+    sketchId,
+    sketchImageId,
+    pngBytes.length,
+  ];
 }

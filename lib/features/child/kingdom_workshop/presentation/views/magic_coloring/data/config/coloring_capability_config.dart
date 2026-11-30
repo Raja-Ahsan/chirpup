@@ -80,3 +80,20 @@ class ColoringCapabilityConfig {
     ),
   };
 }
+
+AgeGroup? ageGroupFromYearId(int? yearId) {
+  switch (yearId) {
+    case 1:
+      return AgeGroup.age1to2;
+    case 2:
+      return AgeGroup.age3to4;
+    case 3:
+      return AgeGroup.age5to6;
+    case 4:
+      return AgeGroup.age7to8;
+    case 5:
+      return AgeGroup.age9plus;
+    default:
+      return null;
+  }
+}

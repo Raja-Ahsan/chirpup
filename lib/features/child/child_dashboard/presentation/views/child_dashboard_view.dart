@@ -145,331 +145,334 @@ class _ChildDashboardViewState extends State<ChildDashboardView>
             ..add(LoadDashboardEvent(context, widget.childSlug)), // 👈 slug
       child: BlocBuilder<ChildDashboardBloc, ChildDashboardStates>(
         builder: (context, state) {
-          return Scaffold(
-            body: SingleChildScrollView(
-              child: Stack(
-                children: [
-                  Positioned(
-                    top: 0,
-                    left: 0,
-                    right: 0,
-                    height: screenHeight * 0.7,
-                    child: Image.asset(
-                      'assets/png/child_dashboard_bg.png',
-                      fit: BoxFit.cover,
+          return PopScope(
+            canPop: false,
+            child: Scaffold(
+              body: SingleChildScrollView(
+                child: Stack(
+                  children: [
+                    Positioned(
+                      top: 0,
+                      left: 0,
+                      right: 0,
+                      height: screenHeight * 0.7,
+                      child: Image.asset(
+                        'assets/png/child_dashboard_bg.png',
+                        fit: BoxFit.cover,
+                      ),
                     ),
-                  ),
-
-                  SafeArea(
-                    bottom: false,
-                    child: Column(
-                      children: [
-                        // ── Header card ──
-                        Padding(
-                          padding: EdgeInsets.symmetric(
-                            horizontal: AppSizes.horizontalPadding,
-                            vertical: AppSizes.verticalPadding,
+            
+                    SafeArea(
+                      bottom: false,
+                      child: Column(
+                        children: [
+                          // ── Header card ──
+                          Padding(
+                            padding: EdgeInsets.symmetric(
+                              horizontal: AppSizes.horizontalPadding,
+                              vertical: AppSizes.verticalPadding,
+                            ),
+                            child: state.isLoading
+                                ? _buildHeaderSkeleton()
+                                : _buildHeaderCard(state),
                           ),
-                          child: state.isLoading
-                              ? _buildHeaderSkeleton()
-                              : _buildHeaderCard(state),
-                        ),
-
-                        // ── Character ──
-                        Builder(
-                          builder: (context) {
-                            if (!state.isLoading && !_hasAnimatedCharacterIn) {
-                              _hasAnimatedCharacterIn = true;
-                              WidgetsBinding.instance.addPostFrameCallback((_) {
-                                if (mounted) _characterFadeController.forward();
-                              });
-                            }
-
-                            return SizedBox(
-                              height: screenHeight * 0.4,
-                              child: state.isLoading
-                                  ? const SizedBox.shrink()
-                                  : RepaintBoundary(
-                                      child: LayoutBuilder(
-                                        builder: (context, constraints) {
-                                          final stackWidth =
-                                              constraints.maxWidth;
-                                          final stackHeight =
-                                              constraints.maxHeight;
-                                          final double circle1Size =
-                                              stackWidth * 0.03;
-                                          final double circle2Size =
-                                              stackWidth * 0.05;
-
-                                          return Stack(
-                                            clipBehavior: Clip.none,
-                                            children: [
-                                              // ── Circle 1 ──
-                                              Positioned(
-                                                top: stackHeight * 0.26,
-                                                right: stackWidth * 0.4,
-                                                child: AnimatedBuilder(
-                                                  animation: _circle1Scale,
-                                                  builder: (context, _) => Opacity(
-                                                    opacity:
-                                                        _circle1Opacity.value,
-                                                    child: Transform.scale(
-                                                      scale:
-                                                          _circle1Scale.value,
-                                                      child: Container(
-                                                        width: circle1Size,
-                                                        height: circle1Size,
-                                                        decoration:
-                                                            const BoxDecoration(
-                                                              color:
-                                                                  Colors.white,
-                                                              shape: BoxShape
-                                                                  .circle,
-                                                              boxShadow: [
-                                                                BoxShadow(
-                                                                  color: Colors
-                                                                      .black12,
-                                                                  blurRadius: 6,
-                                                                  offset:
-                                                                      Offset(
-                                                                        0,
-                                                                        2,
-                                                                      ),
-                                                                ),
-                                                              ],
-                                                            ),
-                                                      ),
-                                                    ),
-                                                  ),
-                                                ),
-                                              ),
-
-                                              // ── Circle 2 ──
-                                              Positioned(
-                                                top: stackHeight * 0.19,
-                                                right: stackWidth * 0.34,
-                                                child: AnimatedBuilder(
-                                                  animation: _circle2Scale,
-                                                  builder: (context, _) => Opacity(
-                                                    opacity:
-                                                        _circle2Opacity.value,
-                                                    child: Transform.scale(
-                                                      scale:
-                                                          _circle2Scale.value,
-                                                      child: Container(
-                                                        width: circle2Size,
-                                                        height: circle2Size,
-                                                        decoration:
-                                                            const BoxDecoration(
-                                                              color:
-                                                                  Colors.white,
-                                                              shape: BoxShape
-                                                                  .circle,
-                                                              boxShadow: [
-                                                                BoxShadow(
-                                                                  color: Colors
-                                                                      .black12,
-                                                                  blurRadius: 8,
-                                                                  offset:
-                                                                      Offset(
-                                                                        0,
-                                                                        3,
-                                                                      ),
-                                                                ),
-                                                              ],
-                                                            ),
-                                                      ),
-                                                    ),
-                                                  ),
-                                                ),
-                                              ),
-
-                                              // ── Cloud with quote ──
-                                              Positioned(
-                                                top: 0,
-                                                right: stackWidth * 0.02,
-                                                child: AnimatedBuilder(
-                                                  animation: _cloudScale,
-                                                  builder: (context, _) => Opacity(
-                                                    opacity:
-                                                        _cloudOpacity.value,
-                                                    child: Transform.scale(
-                                                      scale: _cloudScale.value,
-                                                      alignment:
-                                                          Alignment.topRight,
-                                                      child: Stack(
-                                                        children: [
-                                                          Image.asset(
-                                                            'assets/png/cloud_message.png',
-                                                            width:
-                                                                stackWidth *
-                                                                0.36,
-                                                          ),
-                                                          Positioned(
-                                                            top:
-                                                                stackWidth *
-                                                                0.06,
-                                                            left:
-                                                                stackWidth *
-                                                                0.06,
-                                                            right:
-                                                                stackWidth *
-                                                                0.06,
-                                                            child: CustomText(
-                                                              text: CharacterGifMap.quoteForCharacterId(
-                                                                state
-                                                                    .dashboardInfo
-                                                                    ?.characterId,
-                                                              ),
-                                                              color:
-                                                                  const Color(
-                                                                    0xff496DCD,
-                                                                  ),
-                                                              fontSize:
-                                                                  stackWidth *
-                                                                  0.03,
-                                                              fontFamily:
-                                                                  'LuckiestGuy',
-                                                              textAlign:
-                                                                  TextAlign
-                                                                      .center,
-                                                              lineSpacing: 0,
-                                                            ),
-                                                          ),
-                                                        ],
-                                                      ),
-                                                    ),
-                                                  ),
-                                                ),
-                                              ),
-                                              // ── Character ──
-                                              Positioned.fill(
-                                                child: Transform.translate(
-                                                  offset: const Offset(0, 20),
-                                                  child: Center(
-                                                    child: FadeTransition(
+            
+                          // ── Character ──
+                          Builder(
+                            builder: (context) {
+                              if (!state.isLoading && !_hasAnimatedCharacterIn) {
+                                _hasAnimatedCharacterIn = true;
+                                WidgetsBinding.instance.addPostFrameCallback((_) {
+                                  if (mounted) _characterFadeController.forward();
+                                });
+                              }
+            
+                              return SizedBox(
+                                height: screenHeight * 0.4,
+                                child: state.isLoading
+                                    ? const SizedBox.shrink()
+                                    : RepaintBoundary(
+                                        child: LayoutBuilder(
+                                          builder: (context, constraints) {
+                                            final stackWidth =
+                                                constraints.maxWidth;
+                                            final stackHeight =
+                                                constraints.maxHeight;
+                                            final double circle1Size =
+                                                stackWidth * 0.03;
+                                            final double circle2Size =
+                                                stackWidth * 0.05;
+            
+                                            return Stack(
+                                              clipBehavior: Clip.none,
+                                              children: [
+                                                // ── Circle 1 ──
+                                                Positioned(
+                                                  top: stackHeight * 0.26,
+                                                  right: stackWidth * 0.4,
+                                                  child: AnimatedBuilder(
+                                                    animation: _circle1Scale,
+                                                    builder: (context, _) => Opacity(
                                                       opacity:
-                                                          _characterFadeAnimation,
-                                                      child: Lottie.asset(
-                                                        CharacterGifMap.lottieForCharacterId(
-                                                          state
-                                                                  .dashboardInfo
-                                                                  ?.characterId ??
-                                                              '',
+                                                          _circle1Opacity.value,
+                                                      child: Transform.scale(
+                                                        scale:
+                                                            _circle1Scale.value,
+                                                        child: Container(
+                                                          width: circle1Size,
+                                                          height: circle1Size,
+                                                          decoration:
+                                                              const BoxDecoration(
+                                                                color:
+                                                                    Colors.white,
+                                                                shape: BoxShape
+                                                                    .circle,
+                                                                boxShadow: [
+                                                                  BoxShadow(
+                                                                    color: Colors
+                                                                        .black12,
+                                                                    blurRadius: 6,
+                                                                    offset:
+                                                                        Offset(
+                                                                          0,
+                                                                          2,
+                                                                        ),
+                                                                  ),
+                                                                ],
+                                                              ),
                                                         ),
-                                                        repeat: true,
-                                                        animate: true,
-                                                        fit: BoxFit.contain,
                                                       ),
                                                     ),
                                                   ),
                                                 ),
-                                              ),
-                                            ],
-                                          );
-                                        },
+            
+                                                // ── Circle 2 ──
+                                                Positioned(
+                                                  top: stackHeight * 0.19,
+                                                  right: stackWidth * 0.34,
+                                                  child: AnimatedBuilder(
+                                                    animation: _circle2Scale,
+                                                    builder: (context, _) => Opacity(
+                                                      opacity:
+                                                          _circle2Opacity.value,
+                                                      child: Transform.scale(
+                                                        scale:
+                                                            _circle2Scale.value,
+                                                        child: Container(
+                                                          width: circle2Size,
+                                                          height: circle2Size,
+                                                          decoration:
+                                                              const BoxDecoration(
+                                                                color:
+                                                                    Colors.white,
+                                                                shape: BoxShape
+                                                                    .circle,
+                                                                boxShadow: [
+                                                                  BoxShadow(
+                                                                    color: Colors
+                                                                        .black12,
+                                                                    blurRadius: 8,
+                                                                    offset:
+                                                                        Offset(
+                                                                          0,
+                                                                          3,
+                                                                        ),
+                                                                  ),
+                                                                ],
+                                                              ),
+                                                        ),
+                                                      ),
+                                                    ),
+                                                  ),
+                                                ),
+            
+                                                // ── Cloud with quote ──
+                                                Positioned(
+                                                  top: 0,
+                                                  right: stackWidth * 0.02,
+                                                  child: AnimatedBuilder(
+                                                    animation: _cloudScale,
+                                                    builder: (context, _) => Opacity(
+                                                      opacity:
+                                                          _cloudOpacity.value,
+                                                      child: Transform.scale(
+                                                        scale: _cloudScale.value,
+                                                        alignment:
+                                                            Alignment.topRight,
+                                                        child: Stack(
+                                                          children: [
+                                                            Image.asset(
+                                                              'assets/png/cloud_message.png',
+                                                              width:
+                                                                  stackWidth *
+                                                                  0.36,
+                                                            ),
+                                                            Positioned(
+                                                              top:
+                                                                  stackWidth *
+                                                                  0.06,
+                                                              left:
+                                                                  stackWidth *
+                                                                  0.06,
+                                                              right:
+                                                                  stackWidth *
+                                                                  0.06,
+                                                              child: CustomText(
+                                                                text: CharacterGifMap.quoteForCharacterId(
+                                                                  state
+                                                                      .dashboardInfo
+                                                                      ?.characterId,
+                                                                ),
+                                                                color:
+                                                                    const Color(
+                                                                      0xff496DCD,
+                                                                    ),
+                                                                fontSize:
+                                                                    stackWidth *
+                                                                    0.03,
+                                                                fontFamily:
+                                                                    'LuckiestGuy',
+                                                                textAlign:
+                                                                    TextAlign
+                                                                        .center,
+                                                                lineSpacing: 0,
+                                                              ),
+                                                            ),
+                                                          ],
+                                                        ),
+                                                      ),
+                                                    ),
+                                                  ),
+                                                ),
+                                                // ── Character ──
+                                                Positioned.fill(
+                                                  child: Transform.translate(
+                                                    offset: const Offset(0, 20),
+                                                    child: Center(
+                                                      child: FadeTransition(
+                                                        opacity:
+                                                            _characterFadeAnimation,
+                                                        child: Lottie.asset(
+                                                          CharacterGifMap.lottieForCharacterId(
+                                                            state
+                                                                    .dashboardInfo
+                                                                    ?.characterId ??
+                                                                '',
+                                                          ),
+                                                          repeat: true,
+                                                          animate: true,
+                                                          fit: BoxFit.contain,
+                                                        ),
+                                                      ),
+                                                    ),
+                                                  ),
+                                                ),
+                                              ],
+                                            );
+                                          },
+                                        ),
                                       ),
+                              );
+                            },
+                          ),
+                          Stack(
+                            children: [
+                              const SizedBox(height: 35, width: double.infinity),
+                              Positioned(
+                                bottom: 0,
+                                left: 0,
+                                right: 0,
+                                child: Container(
+                                  height: 40,
+                                  decoration: BoxDecoration(
+                                    gradient: LinearGradient(
+                                      begin: Alignment.topCenter,
+                                      end: Alignment.bottomCenter,
+                                      colors: [
+                                        const Color(
+                                          0xffF5F8FC,
+                                        ).withValues(alpha: 0.0),
+                                        const Color(
+                                          0xffF5F8FC,
+                                        ).withValues(alpha: 1.0),
+                                      ],
                                     ),
-                            );
-                          },
-                        ),
-                        Stack(
-                          children: [
-                            const SizedBox(height: 35, width: double.infinity),
-                            Positioned(
-                              bottom: 0,
-                              left: 0,
-                              right: 0,
-                              child: Container(
-                                height: 40,
-                                decoration: BoxDecoration(
-                                  gradient: LinearGradient(
-                                    begin: Alignment.topCenter,
-                                    end: Alignment.bottomCenter,
-                                    colors: [
-                                      const Color(
-                                        0xffF5F8FC,
-                                      ).withValues(alpha: 0.0),
-                                      const Color(
-                                        0xffF5F8FC,
-                                      ).withValues(alpha: 1.0),
-                                    ],
                                   ),
                                 ),
                               ),
-                            ),
-                          ],
-                        ),
-
-                        // ── White content ──
-                        Container(
-                          width: double.infinity,
-                          padding: EdgeInsets.symmetric(
-                            horizontal: AppSizes.horizontalPadding,
-                            vertical: AppSizes.verticalPadding,
-                          ),
-                          decoration: const BoxDecoration(
-                            color: Color(0xffF5F8FC),
-                          ),
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              state.isLoading
-                                  ? _buildMoodCardSkeleton()
-                                  : _buildMoodCard(context, state),
-
-                              const SizedBox(height: 35),
-
-                              Row(
-                                children: [
-                                  const SizedBox(width: 10),
-                                  HeadingText(
-                                    text: 'Explore The Kingdom',
-                                    fontSize: 24,
-                                    color: const Color(0xff645973),
-                                    shadowColor: Colors.white,
-                                    lineSpacing: 1,
-                                  ),
-                                ],
-                              ),
-                              const SizedBox(height: 15),
-
-                              state.isLoading
-                                  ? _buildGamesSkeleton()
-                                  : _buildGamesGrid(context),
-
-                              const SizedBox(height: 15),
-                              state.isLoading
-                                  ? ShimmerBox(
-                                      width: double.infinity,
-                                      height: 100,
-                                      borderRadius: BorderRadius.circular(20),
-                                    )
-                                  : Image.asset(
-                                      'assets/png/child_dashboard_banner.png',
-                                    ),
-                              const SizedBox(height: 15),
-
-                              CommonButton(
-                                title: 'Switch to parent Mode',
-                                bgColor: AppColors.blueColor,
-                                shadowColor: AppColors.textShadowBlue,
-                                borderColor: AppColors.textShadowBlue,
-                                onPressed: () =>
-                                    Navigator.pushNamedAndRemoveUntil(
-                                      context,
-                                      AppRoutes.parentDashboard,
-                                      (route) => false,
-                                    ),
-                              ),
-                              const SizedBox(height: 15),
                             ],
                           ),
-                        ),
-                      ],
+            
+                          // ── White content ──
+                          Container(
+                            width: double.infinity,
+                            padding: EdgeInsets.symmetric(
+                              horizontal: AppSizes.horizontalPadding,
+                              vertical: AppSizes.verticalPadding,
+                            ),
+                            decoration: const BoxDecoration(
+                              color: Color(0xffF5F8FC),
+                            ),
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                state.isLoading
+                                    ? _buildMoodCardSkeleton()
+                                    : _buildMoodCard(context, state),
+            
+                                const SizedBox(height: 35),
+            
+                                Row(
+                                  children: [
+                                    const SizedBox(width: 10),
+                                    HeadingText(
+                                      text: 'Explore The Kingdom',
+                                      fontSize: 24,
+                                      color: const Color(0xff645973),
+                                      shadowColor: Colors.white,
+                                      lineSpacing: 1,
+                                    ),
+                                  ],
+                                ),
+                                const SizedBox(height: 15),
+            
+                                state.isLoading
+                                    ? _buildGamesSkeleton()
+                                    : _buildGamesGrid(context),
+            
+                                const SizedBox(height: 15),
+                                state.isLoading
+                                    ? ShimmerBox(
+                                        width: double.infinity,
+                                        height: 100,
+                                        borderRadius: BorderRadius.circular(20),
+                                      )
+                                    : Image.asset(
+                                        'assets/png/child_dashboard_banner.png',
+                                      ),
+                                const SizedBox(height: 15),
+            
+                                CommonButton(
+                                  title: 'Switch to parent Mode',
+                                  bgColor: AppColors.blueColor,
+                                  shadowColor: AppColors.textShadowBlue,
+                                  borderColor: AppColors.textShadowBlue,
+                                  onPressed: () =>
+                                      Navigator.pushNamedAndRemoveUntil(
+                                        context,
+                                        AppRoutes.parentDashboard,
+                                        (route) => false,
+                                      ),
+                                ),
+                                const SizedBox(height: 15),
+                              ],
+                            ),
+                          ),
+                        ],
+                      ),
                     ),
-                  ),
-                ],
+                  ],
+                ),
               ),
             ),
           );
@@ -875,6 +878,7 @@ class _ChildDashboardViewState extends State<ChildDashboardView>
           MaterialPageRoute(
             builder: (context) => KingdomWorkshopView(
               childId: _resolvedChildId,
+              childSlug: state.dashboardInfo?.slug??"",
               characterId: state.dashboardInfo?.characterId ?? '',
               gameCategoryId: category.id,
               yearId: state.dashboardInfo?.yearId,

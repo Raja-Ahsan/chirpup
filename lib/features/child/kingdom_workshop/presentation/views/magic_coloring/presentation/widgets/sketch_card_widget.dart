@@ -10,10 +10,18 @@ class SketchCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // sketch_complete_image_url ho to wo, warna image_url
+    final bool isCompleted = sketch.hasCompletedImage;
+    final String imageUrl = isCompleted
+        ? sketch.completedImageUrl!
+        : sketch.thumbnailUrl;
+
     return InkWell(
       onTap: () => Navigator.push(
         context,
-        MaterialPageRoute(builder: (context)=> SketchColoringView(sketch: sketch))
+        MaterialPageRoute(
+          builder: (context) => SketchColoringView(sketch: sketch),
+        ),
       ),
       child: Stack(
         children: [
@@ -22,9 +30,30 @@ class SketchCard extends StatelessWidget {
               color: const Color(0xffECF3F6),
               borderRadius: BorderRadius.circular(24),
             ),
-            padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 25),
-            child: Center(
-              child: Image.asset(sketch.thumbnailUrl, fit: BoxFit.contain),
+            // coloured (complete) image poore card par, baaki sketch padding ke sath
+            clipBehavior: Clip.antiAlias,
+            padding: isCompleted
+                ? EdgeInsets.zero
+                : const EdgeInsets.symmetric(horizontal: 15, vertical: 25),
+            child: SizedBox.expand(
+              child: Image.network(
+                imageUrl,
+                fit: isCompleted ? BoxFit.cover : BoxFit.contain,
+                cacheWidth: 500, // 1200px image grid mein poori decode na ho
+                loadingBuilder: (context, child, progress) {
+                  if (progress == null) return child;
+                  return const Center(
+                    child: SizedBox(
+                      width: 24,
+                      height: 24,
+                      child: CircularProgressIndicator(strokeWidth: 2),
+                    ),
+                  );
+                },
+                errorBuilder: (_, __, ___) => const Center(
+                  child: Icon(Icons.broken_image_outlined, color: Colors.grey),
+                ),
+              ),
             ),
           ),
 
@@ -35,16 +64,12 @@ class SketchCard extends StatelessWidget {
               child: Container(
                 width: 27,
                 height: 27,
-                decoration:  BoxDecoration(
+                decoration: BoxDecoration(
                   color: AppColors.textYellow,
                   shape: BoxShape.circle,
                 ),
                 child: const Center(
-                  child: Icon(
-                    Icons.lock,
-                    color: Colors.white,
-                    size: 14,
-                  ),
+                  child: Icon(Icons.lock, color: Colors.white, size: 14),
                 ),
               ),
             ),

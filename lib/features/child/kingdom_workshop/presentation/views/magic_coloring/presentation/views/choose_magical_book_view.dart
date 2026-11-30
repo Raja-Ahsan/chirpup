@@ -4,24 +4,18 @@ import 'package:chirp_up_app/core/routes/app_routes.dart';
 import 'package:chirp_up_app/core/widgets/custom_text.dart';
 import 'package:chirp_up_app/core/widgets/heading_text.dart';
 import 'package:chirp_up_app/features/child/kingdom_workshop/presentation/views/magic_coloring/bloc/magic_coloring_bloc.dart';
+import 'package:chirp_up_app/features/child/kingdom_workshop/presentation/views/magic_coloring/bloc/magic_coloring_events.dart';
+import 'package:chirp_up_app/features/child/kingdom_workshop/presentation/views/magic_coloring/bloc/magic_coloring_states.dart';
 import 'package:chirp_up_app/features/child/kingdom_workshop/presentation/views/magic_coloring/data/config/coloring_capability_config.dart';
+import 'package:chirp_up_app/features/child/kingdom_workshop/presentation/views/magic_coloring/data/models/book_model.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:shimmer/shimmer.dart';
 
-class _BookOption {
-  final BookType type;
+class _BookUi {
   final String title;
-  final String subTitle;
-  final String imagePath;
   final String route;
-
-  const _BookOption({
-    required this.type,
-    required this.title,
-    required this.subTitle,
-    required this.imagePath,
-    required this.route,
-  });
+  const _BookUi({required this.title, required this.route});
 }
 
 class ChooseMagicalBookView extends StatefulWidget {
@@ -38,31 +32,44 @@ class _ChooseMagicalBookViewState extends State<ChooseMagicalBookView>
 
   late final PageController _pageController;
   int _currentPage = 0;
+  bool _skippedToSketches = false;
 
-  // 👇 sabhi possible books — asal list yahan se capability ke hisab se filter hogi
-  static const List<_BookOption> _allBooks = [
-    _BookOption(
-      type: BookType.sketchesBook,
+  static const Map<String, _BookUi> _uiBySlug = {
+    'magical-colouring-book': _BookUi(
       title: 'Create\nNew Magic',
-      subTitle: 'Express imagination with colors',
-      imagePath: 'assets/png/magic_coloring_book.png',
       route: AppRoutes.chooseSketch,
     ),
-    _BookOption(
-      type: BookType.myDrawingBook,
+    'my-drawing-book': _BookUi(
       title: 'My Magical\nMemories',
-      subTitle: 'See all your Saved creations',
-      imagePath: 'assets/png/my_drawing_book.png',
       route: AppRoutes.myDrawingBook,
     ),
-    _BookOption(
-      type: BookType.characterStudioBook,
-      title: 'Color Your\nCharacters',
-      subTitle: 'Create Your Magical Characters',
-      imagePath: 'assets/png/character_studio_book.png',
+    'character-studio-book': _BookUi(
+      title: 'Colour Your\nCharacters',
       route: AppRoutes.characterStudioBook,
     ),
+  };
+
+  static const List<String> _slugOrder = [
+    'magical-colouring-book',
+    'my-drawing-book',
+    'character-studio-book',
   ];
+
+  _BookUi _uiFor(BookModel book) {
+    return _uiBySlug[book.slug] ??
+        _BookUi(title: book.name, route: AppRoutes.chooseSketch);
+  }
+
+  List<BookModel> _sorted(List<BookModel> books) {
+    int rank(BookModel b) {
+      final i = _slugOrder.indexOf(b.slug);
+      return i == -1 ? _slugOrder.length : i;
+    }
+
+    final list = [...books];
+    list.sort((a, b) => rank(a).compareTo(rank(b)));
+    return list;
+  }
 
   @override
   void initState() {
@@ -81,9 +88,7 @@ class _ChooseMagicalBookViewState extends State<ChooseMagicalBookView>
       initialPage: _currentPage,
     );
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted) {
-        setState(() {});
-      }
+      if (!mounted) return;
     });
   }
 
@@ -94,16 +99,17 @@ class _ChooseMagicalBookViewState extends State<ChooseMagicalBookView>
     super.dispose();
   }
 
-  Future<void> _onSingleBookTap() async {
+  Future<void> _openBook(BookModel book) async {
     if (_controller.isAnimating || _controller.isCompleted) return;
-    await _controller.forward();
+    context.read<MagicColoringBloc>().add(BookSelected(book.id));
+  await _controller.forward();
     await Future.delayed(const Duration(milliseconds: 100));
     if (mounted) {
-      Navigator.pushReplacementNamed(context, AppRoutes.chooseSketch);
+      Navigator.pushReplacementNamed(context, _uiFor(book).route);
     }
   }
 
-  Future<void> _onBookTap(List<_BookOption> books, int index) async {
+  Future<void> _onBookTap(List<BookModel> books, int index) async {
     if (index != _currentPage) {
       _pageController.animateToPage(
         index,
@@ -112,63 +118,94 @@ class _ChooseMagicalBookViewState extends State<ChooseMagicalBookView>
       );
       return;
     }
-    if (_controller.isAnimating || _controller.isCompleted) return;
-    await _controller.forward();
-    await Future.delayed(const Duration(milliseconds: 100));
-    if (mounted) {
-      Navigator.pushReplacementNamed(context, books[index].route);
-    }
+    await _openBook(books[index]);
+  }
+
+  // Books nahi hain (jaise age 1-2) -> direct sketches
+  void _skipToSketches() {
+    if (_skippedToSketches || !mounted) return;
+    _skippedToSketches = true;
+    Navigator.pushReplacementNamed(context, AppRoutes.chooseSketch);
   }
 
   @override
   Widget build(BuildContext context) {
-    final ageGroup = context.select<MagicColoringBloc, AgeGroup>(
-      (bloc) => bloc.state.ageGroup,
-    );
+    return BlocConsumer<MagicColoringBloc, MagicColoringStates>(
+      listenWhen: (p, c) =>
+          !c.isBooksLoading && !c.booksFailed && c.books.isEmpty,
+      listener: (context, state) => _skipToSketches(),
+      builder: (context, state) {
+        final bool isYoungestAgeGroup =
+            state.ageGroup == AgeGroup.age1to2 ||
+            state.ageGroup == AgeGroup.age3to4;
 
-    final capabilities = ColoringCapabilityConfig.byAgeGroup[ageGroup]!;
-    final bool isYoungestAgeGroup = ageGroup == AgeGroup.age1to2 || ageGroup == AgeGroup.age3to4;
+        final List<BookModel> books = _sorted(state.books);
 
-    final visibleBooks = _allBooks
-        .where((book) => capabilities.visibleBooks.contains(book.type))
-        .toList();
+        Widget content;
+        if (state.booksFailed && !state.isBooksLoading) {
+          content = _buildRetry();
+        } else if (state.isBooksLoading || books.isEmpty) {
+          // books.isEmpty (bina fail) = direct sketches pe ja rahe hain
+          content = isYoungestAgeGroup
+              ? _buildSingleSkeleton()
+              : _buildCarouselSkeleton();
+        } else if (books.length == 1) {
+          content = _buildSingleBookUI(books.first);
+        } else {
+          content = _buildCarouselUI(books);
+        }
 
-    return Scaffold(
-      body: Stack(
-        children: [
-          Positioned.fill(
-            child: Image.asset(
-              "assets/png/magic_coloring_onboarding_bg.png",
-              fit: BoxFit.cover,
-            ),
-          ),
-
-          SizedBox(
-            width: double.infinity,
-            child: SafeArea(
-              child: isYoungestAgeGroup
-                  ? _buildSingleBookUI()
-                  : _buildCarouselUI(visibleBooks),
-            ),
-          ),
-
-          Positioned.fill(
-            child: IgnorePointer(
-              child: FadeTransition(
-                opacity: _fadeAnimation,
-                child: Container(color: Colors.white),
+        return Scaffold(
+          body: Stack(
+            children: [
+              Positioned.fill(
+                child: Image.asset(
+                  "assets/png/magic_coloring_onboarding_bg.png",
+                  fit: BoxFit.cover,
+                ),
               ),
-            ),
+
+              SizedBox(
+                width: double.infinity,
+                child: SafeArea(child: content),
+              ),
+
+              Positioned.fill(
+                child: IgnorePointer(
+                  child: FadeTransition(
+                    opacity: _fadeAnimation,
+                    child: Container(color: Colors.white),
+                  ),
+                ),
+              ),
+            ],
           ),
-        ],
+        );
+      },
+    );
+  }
+
+  // ═══════════════════════════════════════════════
+  // ── Network image (loading/error ke sath) ──
+  // ═══════════════════════════════════════════════
+  Widget _bookImage(String url, {required double height}) {
+    return Image.network(
+      url,
+      fit: BoxFit.fill,
+      loadingBuilder: (context, child, progress) {
+        if (progress == null) return child;
+        return _SkeletonBlock(height: height, radius: 24);
+      },
+      errorBuilder: (_, __, ___) => const Center(
+        child: Icon(Icons.broken_image_outlined, color: Colors.white, size: 48),
       ),
     );
   }
 
   // ═══════════════════════════════════════════════
-  // ── Age 1-2: Single book UI ──
+  // ── 1 book: Single book UI ──
   // ═══════════════════════════════════════════════
-  Widget _buildSingleBookUI() {
+  Widget _buildSingleBookUI(BookModel book) {
     return Padding(
       padding: EdgeInsets.symmetric(
         vertical: AppSizes.verticalPadding,
@@ -190,16 +227,13 @@ class _ChooseMagicalBookViewState extends State<ChooseMagicalBookView>
               children: [
                 Flexible(
                   child: GestureDetector(
-                    onTap: _onSingleBookTap,
-                    child: Image.asset(
-                      'assets/png/magic_coloring_book.png',
-                      fit: BoxFit.contain,
-                    ),
+                    onTap: () => _openBook(book),
+                    child: _bookImage(book.imageUrl, height: 300),
                   ),
                 ),
                 const SizedBox(height: 20),
                 HeadingText(
-                  text: 'Every page holds a\nmagical secret for you\nto discover',
+                  text: 'Every Page Holds a\nmagical secret for you\nto discover', // 👈 API se
                   fontSize: 18,
                   shadowColor: Colors.transparent,
                   textAlign: TextAlign.center,
@@ -214,19 +248,9 @@ class _ChooseMagicalBookViewState extends State<ChooseMagicalBookView>
   }
 
   // ═══════════════════════════════════════════════
-  // ── Age 3-4+: Carousel UI (books dynamic hain) ──
+  // ── 2+ books: Carousel UI ──
   // ═══════════════════════════════════════════════
-  Widget _buildCarouselUI(List<_BookOption> books) {
-    // safety: agar kisi wajah se list khaali ho (config galat set ho), crash mat karo
-    if (books.isEmpty) {
-      return const Center(
-        child: Text(
-          'No books available',
-          style: TextStyle(color: Colors.white),
-        ),
-      );
-    }
-
+  Widget _buildCarouselUI(List<BookModel> books) {
     final int safeCurrentPage = _currentPage.clamp(0, books.length - 1);
     final currentBook = books[safeCurrentPage];
 
@@ -258,15 +282,12 @@ class _ChooseMagicalBookViewState extends State<ChooseMagicalBookView>
                     builder: (context, child) {
                       final double page = _pageController.hasClients
                           ? (_pageController.page ??
-                              _pageController.initialPage.toDouble())
+                                _pageController.initialPage.toDouble())
                           : _pageController.initialPage.toDouble();
 
                       final double distance = (page - index).abs();
 
-                      double scale = (1 - (distance * 0.35)).clamp(
-                        0.58,
-                        1.0,
-                      );
+                      double scale = (1 - (distance * 0.35)).clamp(0.58, 1.0);
 
                       if (index == 0) {
                         scale *= 1.08;
@@ -287,14 +308,11 @@ class _ChooseMagicalBookViewState extends State<ChooseMagicalBookView>
                     },
                     child: GestureDetector(
                       onTap: () => _onBookTap(books, index),
-                      child: Padding(
-                        padding: EdgeInsets.zero,
-                        child: SizedBox(
+                      child: SizedBox(
+                        height: index == 0 ? 320 : 300,
+                        child: _bookImage(
+                          books[index].imageUrl,
                           height: index == 0 ? 320 : 300,
-                          child: Image.asset(
-                            books[index].imagePath,
-                            fit: BoxFit.fill,
-                          ),
                         ),
                       ),
                     ),
@@ -314,18 +332,23 @@ class _ChooseMagicalBookViewState extends State<ChooseMagicalBookView>
               key: ValueKey(safeCurrentPage),
               children: [
                 HeadingText(
-                  text: currentBook.title,
+                  text: _uiFor(currentBook).title, // 👈 local yellow title
                   fontSize: 28,
                   textAlign: TextAlign.center,
                   lineSpacing: 0,
                   color: AppColors.textYellow,
                 ),
                 const SizedBox(height: 2),
-                CustomText(
-                  text: currentBook.subTitle,
-                  weight: FontWeight.w700,
-                  fontSize: 16,
-                  textAlign: TextAlign.center,
+                Padding(
+                  padding: EdgeInsets.symmetric(
+                    horizontal: AppSizes.horizontalPadding,
+                  ),
+                  child: CustomText(
+                    text: currentBook.description, // 👈 API se
+                    weight: FontWeight.w700,
+                    fontSize: 16,
+                    textAlign: TextAlign.center,
+                  ),
                 ),
               ],
             ),
@@ -333,6 +356,124 @@ class _ChooseMagicalBookViewState extends State<ChooseMagicalBookView>
 
           const SizedBox(height: 10),
         ],
+      ),
+    );
+  }
+
+  // ═══════════════════════════════════════════════
+  // ── Skeletons (heading real, books/text shimmer) ──
+  // ═══════════════════════════════════════════════
+  Widget _buildSingleSkeleton() {
+    final double w = MediaQuery.of(context).size.width;
+    return Padding(
+      padding: EdgeInsets.symmetric(
+        vertical: AppSizes.verticalPadding,
+        horizontal: AppSizes.horizontalPadding,
+      ),
+      child: Column(
+        children: [
+          HeadingText(
+            text: "The Magical\nBook Awaits",
+            fontSize: 28,
+            color: AppColors.textYellow,
+            textAlign: TextAlign.center,
+            lineSpacing: 0,
+          ),
+          const SizedBox(height: 20),
+          Expanded(
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                _SkeletonBlock(width: w * 0.62, height: 340, radius: 24),
+                const SizedBox(height: 30),
+                const _SkeletonBlock(width: 240, height: 18, radius: 9),
+                const SizedBox(height: 10),
+                const _SkeletonBlock(width: 180, height: 18, radius: 9),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildCarouselSkeleton() {
+    final double w = MediaQuery.of(context).size.width;
+    return Padding(
+      padding: EdgeInsets.symmetric(vertical: AppSizes.verticalPadding),
+      child: Column(
+        children: [
+          HeadingText(
+            text: "Choose Your\nMagical Book",
+            fontSize: 28,
+            color: AppColors.textYellow,
+            textAlign: TextAlign.center,
+            lineSpacing: 0,
+          ),
+          const SizedBox(height: 30),
+          Expanded(
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              crossAxisAlignment: CrossAxisAlignment.center,
+              children: [
+                _SkeletonBlock(width: w * 0.18, height: 175, radius: 18),
+                const SizedBox(width: 14),
+                _SkeletonBlock(width: w * 0.46, height: 320, radius: 24),
+                const SizedBox(width: 14),
+                _SkeletonBlock(width: w * 0.18, height: 175, radius: 18),
+              ],
+            ),
+          ),
+          const SizedBox(height: 20),
+          const _SkeletonBlock(width: 200, height: 26, radius: 10),
+          const SizedBox(height: 10),
+          const _SkeletonBlock(width: 160, height: 26, radius: 10),
+          const SizedBox(height: 12),
+          const _SkeletonBlock(width: 250, height: 16, radius: 8),
+          const SizedBox(height: 20),
+        ],
+      ),
+    );
+  }
+
+  // ── API fail hui: tap to retry ──
+  Widget _buildRetry() {
+    return Center(
+      child: GestureDetector(
+        onTap: () =>
+            context.read<MagicColoringBloc>().add(const BooksRequested()),
+        child: Padding(
+          padding: EdgeInsets.symmetric(horizontal: AppSizes.horizontalPadding),
+          child: CustomText(
+            text: 'Could not load books.\nTap to try again.',
+            weight: FontWeight.w700,
+            fontSize: 16,
+            textAlign: TextAlign.center,
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _SkeletonBlock extends StatelessWidget {
+  final double? width;
+  final double height;
+  final double radius;
+  const _SkeletonBlock({this.width, required this.height, this.radius = 12});
+
+  @override
+  Widget build(BuildContext context) {
+    return Shimmer.fromColors(
+      baseColor: Colors.white.withValues(alpha: 0.12),
+      highlightColor: Colors.white.withValues(alpha: 0.32),
+      child: Container(
+        width: width,
+        height: height,
+        decoration: BoxDecoration(
+          color: Colors.white.withValues(alpha: 0.2),
+          borderRadius: BorderRadius.circular(radius),
+        ),
       ),
     );
   }

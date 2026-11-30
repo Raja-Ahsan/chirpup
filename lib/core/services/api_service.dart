@@ -8,8 +8,7 @@ import 'package:chirp_up_app/core/services/storage_service.dart';
 import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
 
-final GlobalKey<NavigatorState> navigatorKey =
-    GlobalKey<NavigatorState>();
+final GlobalKey<NavigatorState> navigatorKey = GlobalKey<NavigatorState>();
 
 class ApiService {
   static bool _isSessionExpiredHandled = false;
@@ -27,7 +26,7 @@ class ApiService {
             },
           )
           .timeout(const Duration(seconds: 30));
-      print(url);    
+      print(url);
       print(response.body);
 
       return await returnResponse(response);
@@ -65,6 +64,54 @@ class ApiService {
     } on TimeoutException {
       throw RequestTimeoutException("Request Time Out");
     }
+  }
+
+  // 👇 multipart (fields + files) — image upload ke liye
+  Future<dynamic> postMultipartApi(
+    String url,
+    Map<String, String> fields,
+    List<http.MultipartFile> files,
+  ) => _multipartApi('POST', url, fields, files);
+
+  Future<dynamic> putMultipartApi(
+    String url,
+    Map<String, String> fields,
+    List<http.MultipartFile> files,
+  ) => _multipartApi('PUT', url, fields, files);
+
+  Future<dynamic> _multipartApi(
+    String method,
+    String url,
+    Map<String, String> fields,
+    List<http.MultipartFile> files,
+  ) async {
+    final token = StorageService.getToken();
+    dynamic jsonResponse;
+    try {
+      print('$method $url');
+      print(fields);
+      final request = http.MultipartRequest(method, Uri.parse(url))
+        ..headers.addAll({
+          'Accept': 'application/json',
+          'Authorization': 'Bearer $token',
+        })
+        ..fields.addAll(fields)
+        ..files.addAll(files);
+
+      final streamed = await request.send().timeout(
+        const Duration(seconds: 60),
+      );
+      final response = await http.Response.fromStream(streamed);
+
+      print(response.body);
+
+      jsonResponse = await returnResponse(response);
+    } on SocketException {
+      throw NoInternetException('No Internet');
+    } on TimeoutException {
+      throw RequestTimeoutException('Request Time Out');
+    }
+    return jsonResponse;
   }
 
   Future<dynamic> putApi(String url, dynamic data) async {
@@ -153,8 +200,7 @@ class ApiService {
         return body;
 
       case 401:
-        final errorMessage =
-            body["error"]?.toString().toLowerCase() ?? "";
+        final errorMessage = body["error"]?.toString().toLowerCase() ?? "";
 
         if (errorMessage.contains("access token has expired")) {
           await _handleSessionExpired();

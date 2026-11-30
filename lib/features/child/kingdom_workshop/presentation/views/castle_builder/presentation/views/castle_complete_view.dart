@@ -165,7 +165,7 @@ class _CastleCompleteViewState extends State<CastleCompleteView> {
                               children: [
                                 HeadingText(
                                   text:
-                                      "How Does Your Heart Feel\nAfter Coloring Today?",
+                                      "How Does Your Heart Feel\nAfter Colouring Today?",
                                   fontSize: 18,
                                   color: AppColors.dialogHeadingColor,
                                   shadowColor: Colors.transparent,

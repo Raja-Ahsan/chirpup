@@ -9,9 +9,7 @@ import 'package:chirp_up_app/features/child/kingdom_workshop/presentation/views/
 import 'package:chirp_up_app/features/child/kingdom_workshop/presentation/views/magic_coloring/data/models/palette_color_model.dart';
 import 'package:chirp_up_app/features/child/kingdom_workshop/presentation/views/magic_coloring/data/models/sketch_category_model.dart';
 import '../dummy/dummy_child_data.dart';
-import '../dummy/dummy_books_data.dart';
 import '../dummy/dummy_progress_data.dart';
-import '../models/book_model.dart';
 import '../models/sketch_template_model.dart';
 import '../models/child_sketch_progress_model.dart';
 import '../config/coloring_capability_config.dart';
@@ -23,7 +21,6 @@ abstract class MagicColoringRepository {
   Future<AgeGroup> getAgeGroup(String childId);
 
   // ── Catalog ──
-  Future<List<BookModel>> getBooks();
   Future<List<SketchTemplateModel>> getSketches(String bookId);
   Future<List<SketchCategoryModel>> getSketchCategories(String bookId);
 
@@ -80,12 +77,6 @@ class DummyMagicColoringRepository implements MagicColoringRepository {
   Future<AgeGroup> getAgeGroup(String childId) async {
     await Future.delayed(const Duration(milliseconds: 200));
     return DummyChildData.ageGroup;
-  }
-
-  @override
-  Future<List<BookModel>> getBooks() async {
-    await Future.delayed(const Duration(milliseconds: 300));
-    return DummyBooksData.all;
   }
 
   @override

@@ -2,6 +2,7 @@ import 'package:chirp_up_app/core/constants/app_colors.dart';
 import 'package:chirp_up_app/core/constants/app_sizes.dart';
 import 'package:chirp_up_app/core/routes/app_routes.dart';
 import 'package:chirp_up_app/core/utils/get_character_by_id_helper.dart';
+import 'package:chirp_up_app/core/widgets/common_button.dart';
 import 'package:chirp_up_app/core/widgets/custom_text.dart';
 import 'package:chirp_up_app/core/widgets/heading_text.dart';
 import 'package:chirp_up_app/features/child/child_dashboard/presentation/widgets/shimmer_box_widget.dart';
@@ -15,6 +16,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 
 class KingdomWorkshopView extends StatelessWidget {
   final String? childId;
+  final String? childSlug;
   final String? characterId;
   final int? gameCategoryId;
   final int? yearId;
@@ -22,6 +24,7 @@ class KingdomWorkshopView extends StatelessWidget {
   const KingdomWorkshopView({
     super.key,
     this.childId,
+    this.childSlug,
     this.characterId,
     this.gameCategoryId,
     this.yearId,
@@ -32,7 +35,7 @@ class KingdomWorkshopView extends StatelessWidget {
     return BlocProvider(
       create: (context) =>
           KingdomWorkshopBloc()
-            ..add(LoadGamesEvent(context, gameCategoryId??1, yearId)),
+            ..add(LoadGamesEvent(context, gameCategoryId ?? 1, yearId)),
       child: Scaffold(
         body: SingleChildScrollView(
           child: Column(
@@ -131,6 +134,14 @@ class KingdomWorkshopView extends StatelessWidget {
                       ),
                       const SizedBox(height: 15),
                       Image.asset('assets/png/kingdom_workshop_banner_bg.png'),
+                      const SizedBox(height: 15),
+                      CommonButton(
+                        onPressed: () => Navigator.pop(context),
+                        title: 'Back to Kingdom',
+                        bgColor: AppColors.blueColor,
+                        borderColor: AppColors.textShadowBlue,
+                        shadowColor: AppColors.textShadowBlue,
+                      ),
                     ],
                   ),
                 ),
@@ -155,6 +166,10 @@ class KingdomWorkshopView extends StatelessWidget {
             builder: (context) => MagicColoringEntryView(
               childId: childId ?? '',
               characterId: characterId ?? '',
+              childSlug: childSlug??"",
+              gameCategoryId: gameCategoryId ?? 0,
+              gameId: game.id,
+              yearId: yearId,
             ),
           ),
         );

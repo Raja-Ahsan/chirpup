@@ -114,7 +114,7 @@ class _MagicColoringOnboardingViewState
     final characterId = context.select<MagicColoringBloc, String>(
       (bloc) => bloc.state.characterId,
     );
-    print("coloring onboarding charID: $characterId");
+    print("colouring onboarding charID: $characterId");
     bool isBabyDragon = characterId == 'char_04'? true:false;
     final characterImage =
         OnboardingCharacterMap.imageForCharacterId(characterId);
@@ -140,7 +140,7 @@ class _MagicColoringOnboardingViewState
                 children: [
                   const SizedBox(height: 10),
                   HeadingText(
-                    text: "Bring Colors to\nthe Kingdom",
+                    text: "Bring Colours to\nthe Kingdom",
                     fontSize: 28,
                     color: AppColors.textYellow,
                     textAlign: TextAlign.center,
@@ -277,7 +277,7 @@ class _MagicColoringOnboardingViewState
                   const SizedBox(height: 10),
 
                   CommonButton(
-                    title: 'Start Coloring',
+                    title: 'Start Colouring',
                     onPressed: () => _onStartColoring(context),
                   ),
                 ],

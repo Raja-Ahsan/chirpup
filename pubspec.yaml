@@ -27,6 +27,9 @@ dependencies:
   lottie: ^3.3.3
   image: ^4.9.1
   flutter_soloud: ^4.1.7
+  gal: ^3.0.1
+  http_parser: ^4.1.2
+  audioplayers: ^6.7.1
 
 dev_dependencies:
   flutter_test:
@@ -41,6 +44,7 @@ flutter:
   assets:
     - assets/fonts/
     - assets/audio/melody_mixer/
+    - assets/audio/background_music/
     - assets/png/
     - assets/svg/
     - assets/gifs/
