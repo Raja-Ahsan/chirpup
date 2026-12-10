@@ -101,6 +101,16 @@ class Child extends Model
         return $this->hasMany(GameComplete::class, 'child_id');
     }
 
+    public function songs(): HasMany
+    {
+        return $this->hasMany(MelodySong::class);
+    }
+
+    public function reflections(): HasMany
+    {
+        return $this->hasMany(MelodyReflection::class);
+    }
+
     public function melodyQuestRewards(): HasMany
     {
         return $this->hasMany(MelodyQuestReward::class, 'child_id');

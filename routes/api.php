@@ -80,7 +80,10 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::delete('/children/{child:slug}/melody/songs/{song:public_id}', [MelodySongController::class, 'destroy']);
 
     Route::get('/children/{child:slug}/melody/quest', [MelodyQuestController::class, 'current']);
-    Route::post('/children/{child:slug}/melody/quest/{quest:slug}/complete', [MelodyQuestController::class, 'complete']);
+    // Quests are a global pool (not Child-owned). Disable scoped binding so Laravel
+    // does not call Child::quests() for {quest}.
+    Route::post('/children/{child:slug}/melody/quest/{quest:slug}/complete', [MelodyQuestController::class, 'complete'])
+        ->withoutScopedBindings();
 
     Route::post('/children/{child:slug}/melody/reflections', [MelodyReflectionController::class, 'store']);
     Route::get('/children/{child:slug}/melody/reflections', [MelodyReflectionController::class, 'index']);
