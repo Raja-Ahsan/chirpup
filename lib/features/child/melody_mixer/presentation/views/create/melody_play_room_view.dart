@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:chirp_up_app/core/constants/app_colors.dart';
 import 'package:chirp_up_app/core/utils/show_common_dialog.dart';
 import 'package:chirp_up_app/core/widgets/common_button.dart';
@@ -14,12 +16,16 @@ import 'package:chirp_up_app/features/child/melody_mixer/services/melody_sequenc
 import 'package:chirp_up_app/features/child/melody_mixer/services/soloud_audio_engine.dart';
 import 'package:flutter/material.dart';
 
+// record ke 3 phase
+enum _RecPhase { idle, recording, review }
+
 class MelodyPlayRoomView extends StatefulWidget {
   final String backgroundAsset;
   final List<InstrumentPlacement> instruments;
   final bool showGuide;
   final String moodBadgeLabel;
   final String? moodBadgeIcon;
+  final String? moodChipAsset;
   final Color badgeColor;
   final VoidCallback? onBack;
   final bool showRecordButton;
@@ -32,6 +38,7 @@ class MelodyPlayRoomView extends StatefulWidget {
     required this.instruments,
     this.showGuide = false,
     this.moodBadgeLabel = '',
+    this.moodChipAsset = '',
     this.moodBadgeIcon,
     this.badgeColor = Colors.white,
     this.onBack,
@@ -56,8 +63,17 @@ class _MelodyPlayRoomViewState extends State<MelodyPlayRoomView>
   late Animation<double> _floatAnim;
 
   bool _guideDismissed = false;
-  bool _isRecording = false;
   bool _showSongs = false;
+
+  // record flow
+  _RecPhase _recPhase = _RecPhase.idle;
+  Timer? _recTimer;
+  final Stopwatch _recWatch = Stopwatch();
+  int _recElapsedMs = 0;
+  bool _previewPlaying = false;
+  List<RecordedEvent> _pendingSong = [];
+
+  bool get _isRecording => _recPhase == _RecPhase.recording;
 
   final Set<int> _glowing = {};
 
@@ -113,6 +129,7 @@ class _MelodyPlayRoomViewState extends State<MelodyPlayRoomView>
 
   @override
   void dispose() {
+    _recTimer?.cancel();
     _fadeController.dispose();
     _guideController.dispose();
     _floatController.dispose();
@@ -142,14 +159,81 @@ class _MelodyPlayRoomViewState extends State<MelodyPlayRoomView>
     );
   }
 
-  void _toggleRecording() {
-    setState(() => _isRecording = !_isRecording);
-    if (_isRecording) {
-      _recorder.start(); // recording shuru
-    } else {
-      _recordedSong = _recorder.stop(); // band + events save
+  // ── Record flow ──
+
+  void _onRecordButtonTap() {
+    if (_recPhase == _RecPhase.idle) {
+      _startRecording();
+    } else if (_recPhase == _RecPhase.recording) {
+      _stopRecording();
     }
+  }
+
+  void _startRecording() {
+    _recorder.start(); // recording shuru
+    _recWatch
+      ..reset()
+      ..start();
+    _recElapsedMs = 0;
+    _recTimer?.cancel();
+    _recTimer = Timer.periodic(const Duration(milliseconds: 200), (_) {
+      if (!mounted) return;
+      setState(() => _recElapsedMs = _recWatch.elapsedMilliseconds);
+    });
+    setState(() => _recPhase = _RecPhase.recording);
+  }
+
+  void _stopRecording() {
+    _recTimer?.cancel();
+    _recWatch.stop();
+    _pendingSong = _recorder.stop(); // events save (abhi commit nahi)
+    setState(() => _recPhase = _RecPhase.review);
+  }
+
+  // CROSS — recording save NAHI hoti, wapas idle
+  void _discardRecording() {
+    _sequencer.stop();
+    setState(() {
+      _pendingSong = [];
+      _previewPlaying = false;
+      _recElapsedMs = 0;
+      _recPhase = _RecPhase.idle;
+    });
+  }
+
+  // TICK — save (wahi jo pehle red-button dobara tap pe hota tha)
+  void _saveRecording() {
+    _sequencer.stop();
+    setState(() {
+      _recordedSong = _pendingSong;
+      _previewPlaying = false;
+      _recPhase = _RecPhase.idle;
+    });
     widget.onRecordTap?.call();
+  }
+
+  // review ke beech wala play — recording preview sunna
+  void _togglePreview() {
+    if (_previewPlaying) {
+      _sequencer.stop();
+      setState(() => _previewPlaying = false);
+    } else {
+      _sequencer.play(
+        _pendingSong,
+        durationMs: _recorder.durationMs,
+        onComplete: () {
+          if (mounted) setState(() => _previewPlaying = false);
+        },
+      );
+      setState(() => _previewPlaying = true);
+    }
+  }
+
+  String _fmtTime(int ms) {
+    final totalSec = ms ~/ 1000;
+    final m = (totalSec ~/ 60).toString().padLeft(2, '0');
+    final s = (totalSec % 60).toString().padLeft(2, '0');
+    return '$m:$s';
   }
 
   void _tapInstrument(int index) {
@@ -241,22 +325,7 @@ class _MelodyPlayRoomViewState extends State<MelodyPlayRoomView>
                 top: topInset + 12,
                 left: 0,
                 right: 0,
-                child: Center(
-                  child: CommonButton(
-                    title: widget.moodBadgeLabel,
-                    horizontalPadding: 18,
-                    bgColor: widget.badgeColor,
-                    borderRadius: 24,
-                    borderColor: Colors.transparent,
-                    icon: Image.asset(
-                      '${widget.moodBadgeIcon}',
-                      width: 35,
-                      height: 35,
-                    ),
-                    verticalPadding: 2,
-                    shadowColor: const Color(0xFF6E613E),
-                  ),
-                ),
+                child: Center(child: Image.asset('${widget.moodChipAsset}')),
               ),
 
             // 4. Back button
@@ -313,44 +382,14 @@ class _MelodyPlayRoomViewState extends State<MelodyPlayRoomView>
                 ),
               ),
 
-            // 6. Record button
+            // 6. Record controls — idle button / recording timer pill / review buttons
             if (widget.showRecordButton)
               Positioned(
                 left: 0,
                 right: 0,
                 bottom: MediaQuery.of(context).padding.bottom,
                 child: SafeArea(
-                  child: Center(
-                    child: GestureDetector(
-                      onTap: _toggleRecording,
-                      child: AnimatedContainer(
-                        duration: const Duration(milliseconds: 200),
-                        width: 71,
-                        height: 71,
-                        decoration: BoxDecoration(
-                          color: Colors.white,
-                          shape: BoxShape.circle,
-                          boxShadow: [
-                            BoxShadow(
-                              color: Colors.black.withOpacity(0.3),
-                              blurRadius: 8,
-                              offset: const Offset(0, 3),
-                            ),
-                          ],
-                        ),
-                        padding: const EdgeInsets.all(5),
-                        child: AnimatedContainer(
-                          duration: const Duration(milliseconds: 200),
-                          decoration: BoxDecoration(
-                            color: const Color(0xFFFF5E5E),
-                            borderRadius: BorderRadius.circular(
-                              _isRecording ? 14 : 40,
-                            ),
-                          ),
-                        ),
-                      ),
-                    ),
-                  ),
+                  child: Center(child: _buildRecordControls()),
                 ),
               ),
 
@@ -415,6 +454,141 @@ class _MelodyPlayRoomViewState extends State<MelodyPlayRoomView>
           ],
         ),
       ),
+    );
+  }
+
+  // ── Record controls UI ──
+  Widget _buildRecordControls() {
+    switch (_recPhase) {
+      case _RecPhase.recording:
+        return _recordingPill();
+      case _RecPhase.review:
+        return _reviewButtons();
+      case _RecPhase.idle:
+        return _idleRecordButton();
+    }
+  }
+
+  // idle — red circle (jaise abhi)
+  Widget _idleRecordButton() {
+    return GestureDetector(
+      onTap: _onRecordButtonTap,
+      child: Container(
+        width: 71,
+        height: 71,
+        decoration: BoxDecoration(
+          color: Colors.white,
+          shape: BoxShape.circle,
+          boxShadow: [
+            BoxShadow(
+              color: Colors.black.withValues(alpha: 0.3),
+              blurRadius: 8,
+              offset: const Offset(0, 3),
+            ),
+          ],
+        ),
+        padding: const EdgeInsets.all(6),
+        child: Container(
+          decoration: const BoxDecoration(
+            color: Color(0xFFFF5E5E),
+            shape: BoxShape.circle,
+          ),
+        ),
+      ),
+    );
+  }
+
+  // recording — red button EXACT center pe fix (hilta nahi), timer uske RIGHT mein
+  Widget _recordingPill() {
+    return GestureDetector(
+      onTap: _onRecordButtonTap,
+      child: Stack(
+        clipBehavior: Clip.none,
+        alignment: Alignment.center,
+        children: [
+          Container(
+            width: 71,
+            height: 71,
+            decoration: BoxDecoration(
+              color: Colors.white,
+              shape: BoxShape.circle,
+            ),
+            padding: const EdgeInsets.all(6),
+          ),
+
+          Positioned(
+            left: 61,
+            child: Container(
+              height: 50,
+              padding: const EdgeInsets.only(left: 15, right: 22),
+              alignment: Alignment.center,
+              decoration: BoxDecoration(
+                color: Colors.white,
+                borderRadius: BorderRadius.only(bottomRight: Radius.circular(40), topRight:Radius.circular(40)),
+              ),
+              child: CustomText(
+                text: _fmtTime(_recElapsedMs),
+                fontSize: 18,
+                fontFamily: 'LuckiestGuy',
+                weight: FontWeight.w400,
+                color: const Color(0xFF5B5B5B),
+              ),
+            ),
+          ),
+
+          Positioned(
+            left: 6,
+            child: Container(
+              width: 59,
+              height: 59,
+              decoration: const BoxDecoration(
+                color: Color(0xFFFF5E5E),
+                shape: BoxShape.circle,
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  // review — cross (discard) / play (preview) / tick (save)
+  Widget _reviewButtons() {
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        SizedBox(width: 3),
+        GestureDetector(
+          onTap: _discardRecording,
+          child: Image.asset(
+            'assets/png/melody_mixer/ui/cross_button.png', // 👈 apna path daalo
+            width: 46,
+            height: 46,
+          ),
+        ),
+        const SizedBox(width: 28),
+        // PLAY / PAUSE — recording preview sunna
+        GestureDetector(
+          onTap: _togglePreview,
+          child: Image.asset(
+            _previewPlaying
+                ? 'assets/png/melody_mixer/ui/pause_button.png'
+                : 'assets/png/melody_mixer/ui/play_button.png',
+            width: 71,
+            height: 71,
+          ),
+        ),
+        const SizedBox(width: 28),
+        // // TICK — save (wahi jo pehle hota tha)
+        GestureDetector(
+          onTap: _saveRecording,
+          child: Image.asset(
+            'assets/png/melody_mixer/ui/tick_button.png', // 👈 apna path daalo
+            width: 46,
+            height: 46,
+          ),
+        ),
+      ],
     );
   }
 }

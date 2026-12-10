@@ -11,6 +11,7 @@ class MoodConfig {
   final Color badgeColor;
   final String? cardImageAsset;
   final String? cardBgAsset;
+  final String? moodchipAsset;
   final Color labelColor;
 
   const MoodConfig({
@@ -23,6 +24,7 @@ class MoodConfig {
     required this.badgeColor,
     this.cardImageAsset,
     this.cardBgAsset,
+    this.moodchipAsset,
     this.labelColor = const Color(0xFF645973),
   });
 }

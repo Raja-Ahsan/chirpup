@@ -22,12 +22,11 @@ const age5to6HubCards = [
   ),
 ];
 
-// ── Har mood ke instruments (positions/assets tum tweak karna) ──
 const _happyInstruments = [
- InstrumentPlacement(
+  InstrumentPlacement(
     id: 'maracas',
     assetPath: 'assets/png/melody_mixer/instruments/maracas.png',
-    left: 0.04, top: 0.4, widthFactor: 0.5,
+    left: 0.04, top: 0.40, widthFactor: 0.50,
   ),
   InstrumentPlacement(
     id: 'xylophone',
@@ -37,61 +36,64 @@ const _happyInstruments = [
   InstrumentPlacement(
     id: 'trumpet',
     assetPath: 'assets/png/melody_mixer/instruments/trumpet.png',
-    left: 0.08, top: 0.7, widthFactor: 0.68,
+    left: 0.08, top: 0.70, widthFactor: 0.68,
   ),
 ];
 
+// Calm → piano, flute, violin
 const _calmInstruments = [
   InstrumentPlacement(
-    id: 'keyboard',
+    id: 'piano',
     assetPath: 'assets/png/melody_mixer/instruments/keyboard.png',
-    left: 0.07, top: 0.53, widthFactor: 0.45,
+    left: 0.04, top: 0.50, widthFactor: 0.50,
   ),
   InstrumentPlacement(
-    id: 'chime_bars',
-    assetPath: 'assets/png/melody_mixer/instruments/chime_bars.png',
-    right: 0.04, top: 0.41, widthFactor: 0.41,
+    id: 'flute',
+    assetPath: 'assets/png/melody_mixer/instruments/flute.png',
+    left: 0.5, top: 0.68, widthFactor: 0.4,
   ),
   InstrumentPlacement(
-    id: 'hand_bells',
-    assetPath: 'assets/png/melody_mixer/instruments/hand_bells.png',
-    left: 0.48, top: 0.66, widthFactor: 0.34,
+    id: 'violin',
+    assetPath: 'assets/png/melody_mixer/instruments/violin.png',
+    right: 0.05, top: 0.3, widthFactor: 0.32,
   ),
 ];
 
+// Sad → piano, violin, hand_bells (Golden Bell)
 const _sadInstruments = [
   InstrumentPlacement(
-    id: 'keyboard',
+    id: 'piano',
     assetPath: 'assets/png/melody_mixer/instruments/keyboard.png',
-    left: 0.08, top: 0.55, widthFactor: 0.42,
+    left: 0.04, top: 0.50, widthFactor: 0.50,
   ),
   InstrumentPlacement(
-    id: 'chime_bars',
-    assetPath: 'assets/png/melody_mixer/instruments/chime_bars.png',
-    right: 0.06, top: 0.48, widthFactor: 0.40,
+    id: 'violin',
+    assetPath: 'assets/png/melody_mixer/instruments/violin.png',
+    right: 0.05, top: 0.3, widthFactor: 0.32,
   ),
   InstrumentPlacement(
     id: 'hand_bells',
     assetPath: 'assets/png/melody_mixer/instruments/hand_bells.png',
-    left: 0.38, top: 0.72, widthFactor: 0.34,
+    left: 0.5, top: 0.62, widthFactor: 0.4,
   ),
 ];
 
+// Excited → drum, maracas, xylophone (rainbow)
 const _excitedInstruments = [
+  InstrumentPlacement(
+    id: 'drum',
+    assetPath: 'assets/png/melody_mixer/instruments/bass_drum.png',
+    left: 0.00, top: 0.50, widthFactor: 0.5,
+  ),
   InstrumentPlacement(
     id: 'maracas',
     assetPath: 'assets/png/melody_mixer/instruments/maracas.png',
-    left: 0.02, top: 0.34, widthFactor: 0.36,
+    left: 0.55, top: 0.5, widthFactor: 0.4,
   ),
   InstrumentPlacement(
     id: 'xylophone',
-    assetPath: 'assets/png/melody_mixer/instruments/xylophone.png',
-    left: 0.40, top: 0.52, widthFactor: 0.55,
-  ),
-  InstrumentPlacement(
-    id: 'trumpet',
-    assetPath: 'assets/png/melody_mixer/instruments/trumpet.png',
-    left: 0.06, top: 0.72, widthFactor: 0.66,
+    assetPath: 'assets/png/melody_mixer/instruments/xylophone_2.png',
+    left: 0.08, top: 0.68, widthFactor: 0.64,
   ),
 ];
 
@@ -103,6 +105,7 @@ const _age5to6Moods = [
     iconAsset: 'assets/png/melody_mixer/ui/happy.png',
     cardColor: Color(0xFFF6EBCB),
     badgeColor: Color(0xFFF4C64A),
+    moodchipAsset: 'assets/png/melody_mixer/ui/happy_mood_chip.png',
     roomBackgroundAsset: 'assets/png/melody_mixer/backgrounds/happy_room.png',
     instruments: _happyInstruments,
   ),
@@ -112,6 +115,7 @@ const _age5to6Moods = [
     iconAsset: 'assets/png/melody_mixer/ui/calm.png',
     cardColor: Color(0xFFDDE7F1),
     badgeColor: Color(0xFF75ADFF),
+    moodchipAsset: 'assets/png/melody_mixer/ui/calm_mood_chip.png',
     roomBackgroundAsset: 'assets/png/melody_mixer/backgrounds/calm_room.png',
     instruments: _calmInstruments,
   ),
@@ -121,6 +125,7 @@ const _age5to6Moods = [
     iconAsset: 'assets/png/melody_mixer/ui/sad.png',
     cardColor: Color(0xFFDEE1E7),
     badgeColor: Color(0xFFC9CFD9),
+    moodchipAsset: 'assets/png/melody_mixer/ui/sad_mood_chip.png',
     roomBackgroundAsset: 'assets/png/melody_mixer/backgrounds/sad_room.png',
     instruments: _sadInstruments,
   ),
@@ -130,6 +135,7 @@ const _age5to6Moods = [
     iconAsset: 'assets/png/melody_mixer/ui/excited.png',
     cardColor: Color(0xFFEADFE8),
     badgeColor: Color(0xFFE3C7E0),
+    moodchipAsset: 'assets/png/melody_mixer/ui/excited_mood_chip.png',
     roomBackgroundAsset: 'assets/png/melody_mixer/backgrounds/excited_room.png',
     instruments: _excitedInstruments,
   ),

@@ -15,6 +15,7 @@ class MelodyCreateGenerateView extends StatefulWidget {
   final List<InstrumentPlacement> instruments;
   final String moodBadgeLabel;
   final String? moodBadgeIcon;
+  final String? moodChipAsset;
   final Color badgeColor;
   final int maxSelect;
   final VoidCallback? onBack;
@@ -24,6 +25,7 @@ class MelodyCreateGenerateView extends StatefulWidget {
     required this.backgroundAsset,
     required this.instruments,
     this.moodBadgeLabel = '',
+    this.moodChipAsset = '',
     this.moodBadgeIcon,
     this.badgeColor = Colors.white,
     this.maxSelect = 3,
@@ -206,20 +208,7 @@ class _MelodyCreateGenerateViewState extends State<MelodyCreateGenerateView> {
                 left: 0,
                 right: 0,
                 child: Center(
-                  child: CommonButton(
-                    title: widget.moodBadgeLabel,
-                    horizontalPadding: 18,
-                    bgColor: widget.badgeColor,
-                    borderRadius: 24,
-                    borderColor: Colors.transparent,
-                    icon: Image.asset(
-                      '${widget.moodBadgeIcon}',
-                      width: 35,
-                      height: 35,
-                    ),
-                    verticalPadding: 2,
-                    shadowColor: const Color(0xFF6E613E),
-                  ),
+                  child: Image.asset('${widget.moodChipAsset}')
                 ),
               ),
 

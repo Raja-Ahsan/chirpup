@@ -4,6 +4,9 @@ import 'package:chirp_up_app/core/widgets/glow_image.dart';
 import 'package:chirp_up_app/core/widgets/heading_text.dart';
 import 'package:chirp_up_app/features/child/melody_mixer/data/models/quest_config_model.dart';
 import 'package:chirp_up_app/features/child/melody_mixer/data/models/quiz_instrument_model.dart';
+// 👇 NAYE imports — melody build karne ke liye
+import 'package:chirp_up_app/features/child/melody_mixer/services/melody_generator.dart';
+import 'package:chirp_up_app/features/child/melody_mixer/services/melody_recorder.dart';
 import 'package:flutter/material.dart';
 
 class MelodyQuestRoomView extends StatefulWidget {
@@ -12,12 +15,18 @@ class MelodyQuestRoomView extends StatefulWidget {
   final VoidCallback? onBack;
   final VoidCallback? onReadyToCreate;
 
+  // 👇 NAYA (optional) — Making Magic ke doran bani combination melody yahan
+  // milti hai: events + total length. Result screen isse play/save karega.
+  // Optional hai, to purana coordinator call bhi na-change rahe to bhi chalega.
+  final void Function(List<RecordedEvent> events, int durationMs)? onMelodyReady;
+
   const MelodyQuestRoomView({
     super.key,
     required this.quest,
     this.tapBeforeRender = false,
     this.onBack,
     this.onReadyToCreate,
+    this.onMelodyReady,
   });
 
   @override
@@ -36,6 +45,10 @@ class _MelodyQuestRoomViewState extends State<MelodyQuestRoomView> {
   bool _showStar = false;
   double _renderProgress = 0.0;
 
+  // 👇 NAYA — build hui melody yahan rakhi jaati hai
+  List<RecordedEvent> _builtMelody = const [];
+  int _builtDurationMs = 0;
+
   bool get _allPlaced => _placed.length >= widget.quest.maxInstruments;
   bool get _allTapped => _tapped.length >= widget.quest.maxInstruments;
 
@@ -47,6 +60,18 @@ class _MelodyQuestRoomViewState extends State<MelodyQuestRoomView> {
       e += inst.isMain ? 0.40 : 0.30;
     }
     return e.clamp(0.0, 1.0);
+  }
+
+  // 👇 NAYA — 3 selected instruments se combination melody build karo
+  // (instant — sirf event-list banti hai, koi audio render nahi).
+  void _buildMelody() {
+    final ids = _placed.toList(); // placement order
+    _builtMelody = MelodyGenerator.generateQuestMelody(ids);
+    _builtDurationMs = MelodyGenerator.durationFor(_builtMelody);
+    debugPrint(
+      '🎵 Quest melody built: ${_builtMelody.length} events, '
+      '${_builtDurationMs}ms  →  $ids',
+    );
   }
 
   void _place(String id) {
@@ -72,6 +97,9 @@ class _MelodyQuestRoomViewState extends State<MelodyQuestRoomView> {
   }
 
   void _startRender() {
+    // 👇 Making Magic shuru — yahin melody ban jaati hai (instant, ready).
+    _buildMelody();
+
     setState(() => _rendering = true);
     Future.delayed(const Duration(milliseconds: 600), () {
       if (!mounted) return;
@@ -93,6 +121,8 @@ class _MelodyQuestRoomViewState extends State<MelodyQuestRoomView> {
     void next() {
       if (!mounted) return;
       if (i >= steps.length) {
+        // 👇 Making Magic complete — built melody result screen ko bhej do
+        widget.onMelodyReady?.call(_builtMelody, _builtDurationMs);
         widget.onReadyToCreate?.call();
         return;
       }

@@ -54,7 +54,7 @@ class MelodyCreateIntroView extends StatelessWidget {
           Positioned(
             left: 0,
             right: 0,
-            top: size.height * 0.28,
+            top: characterPath == 'assets/lotties/dragon_lottie.json'? size.height * 0.48 : size.height * 0.28,
             bottom: bottomInset + 100,
             child: IgnorePointer(
               child: Center(

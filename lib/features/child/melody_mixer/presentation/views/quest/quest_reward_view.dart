@@ -3,8 +3,13 @@ import 'package:chirp_up_app/core/widgets/common_button.dart';
 import 'package:chirp_up_app/core/widgets/custom_text.dart';
 import 'package:chirp_up_app/core/widgets/glow_lottie.dart';
 import 'package:chirp_up_app/core/widgets/heading_text.dart';
+import 'package:chirp_up_app/features/child/melody_mixer/data/config/instrument_patterns.dart';
 import 'package:chirp_up_app/features/child/melody_mixer/data/models/quest_config_model.dart';
 import 'package:chirp_up_app/features/child/melody_mixer/presentation/views/quest/melody_quest_room_view.dart';
+import 'package:chirp_up_app/features/child/melody_mixer/services/beat_clock.dart';
+import 'package:chirp_up_app/features/child/melody_mixer/services/melody_recorder.dart';
+import 'package:chirp_up_app/features/child/melody_mixer/services/melody_sequencer.dart';
+import 'package:chirp_up_app/features/child/melody_mixer/services/soloud_audio_engine.dart';
 import 'package:flutter/material.dart';
 
 class MelodyQuestRewardView extends StatelessWidget {
@@ -18,6 +23,9 @@ class MelodyQuestRewardView extends StatelessWidget {
   final VoidCallback onSaveToPlaylist;
   final VoidCallback onReturnToMusicHall;
 
+  final List<RecordedEvent> melodyEvents;
+  final int melodyDurationMs;
+
   const MelodyQuestRewardView({
     super.key,
     required this.quest,
@@ -29,13 +37,13 @@ class MelodyQuestRewardView extends StatelessWidget {
     required this.songDuration,
     required this.onSaveToPlaylist,
     required this.onReturnToMusicHall,
+    this.melodyEvents = const [],
+    this.melodyDurationMs = 0,
   });
 
   @override
   Widget build(BuildContext context) {
     final size = MediaQuery.of(context).size;
-    final topInset = MediaQuery.of(context).padding.top;
-    final bottomInset = MediaQuery.of(context).padding.bottom;
 
     return PopScope(
       canPop: false,
@@ -140,11 +148,46 @@ class MelodyQuestRewardView extends StatelessWidget {
                   HorizontalLevelBar(percent: energy),
 
                   // 5. Glowing lottie + glowing lottie (bada)
-                 dragonLottieAsset =='assets/lotties/dragon_winning_lottie.json' ? SizedBox() :  Expanded(
-                    child: SingleChildScrollView(
-                      child: Column(
-                        children: [
-                          Stack(
+                  dragonLottieAsset ==
+                          'assets/lotties/dragon_winning_lottie.json'
+                      ? SizedBox()
+                      : Expanded(
+                          child: SingleChildScrollView(
+                            child: Column(
+                              children: [
+                                Stack(
+                                  alignment: Alignment.center,
+                                  children: [
+                                    Image.asset(
+                                      'assets/gifs/star_animation.gif',
+                                      width: size.width * 0.75,
+                                      fit: BoxFit.contain,
+                                    ),
+                                    Transform.scale(
+                                      scale: 1.45,
+                                      child: GlowLottie(
+                                        assetPath: dragonLottieAsset,
+                                        size: size.width * 1.0,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                                dragonLottieAsset ==
+                                        'assets/lotties/dragon_winning_lottie.json'
+                                    ? SizedBox()
+                                    : SongContainer(
+                                        events: melodyEvents,
+                                        durationMs: melodyDurationMs,
+                                      ),
+                              ],
+                            ),
+                          ),
+                        ),
+
+                  dragonLottieAsset ==
+                          'assets/lotties/dragon_winning_lottie.json'
+                      ? Expanded(
+                          child: Stack(
                             alignment: Alignment.center,
                             children: [
                               Image.asset(
@@ -153,43 +196,25 @@ class MelodyQuestRewardView extends StatelessWidget {
                                 fit: BoxFit.contain,
                               ),
                               Transform.scale(
-                                scale: 1.45,
+                                scale: 1.75,
                                 child: GlowLottie(
                                   assetPath:
-                                      dragonLottieAsset,
+                                      'assets/lotties/dragon_winning_lottie.json',
                                   size: size.width * 1.0,
                                 ),
                               ),
                             ],
                           ),
-                         dragonLottieAsset =='assets/lotties/dragon_winning_lottie.json' ? SizedBox() : SongContainer(duration: '00:10', progress: 0.4),
-                        ],
-                      ),
-                    ),
-                  ),
+                        )
+                      : SizedBox(),
 
-                dragonLottieAsset =='assets/lotties/dragon_winning_lottie.json' ?  Expanded(
-                    child: Stack(
-                      alignment: Alignment.center,
-                      children: [
-                        Image.asset(
-                          'assets/gifs/star_animation.gif',
-                          width: size.width * 0.75,
-                          fit: BoxFit.contain,
-                        ),
-                        Transform.scale(
-                          scale: 1.75,
-                          child: GlowLottie(
-                            assetPath:
-                                'assets/lotties/dragon_winning_lottie.json',
-                            size: size.width * 1.0,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ): SizedBox(),
-
-                  dragonLottieAsset =='assets/lotties/dragon_winning_lottie.json' ?SongContainer(duration: '00:10', progress: 0.4):SizedBox(),
+                  dragonLottieAsset ==
+                          'assets/lotties/dragon_winning_lottie.json'
+                      ? SongContainer(
+                          events: melodyEvents,
+                          durationMs: melodyDurationMs,
+                        )
+                      : SizedBox(),
 
                   const SizedBox(height: 14),
 
@@ -223,13 +248,137 @@ class MelodyQuestRewardView extends StatelessWidget {
   }
 }
 
-class SongContainer extends StatelessWidget {
-  final String duration;
-  final double progress;
-  const SongContainer({required this.duration, this.progress = 0.15});
+/// Reward screen ka song player — built melody ko play/pause/resume karta hai,
+/// live progress + time dikhata hai. Apna engine khud banata & dispose karta
+/// hai (is screen tak scoped), to play-room ke audio pe asar nahi.
+class SongContainer extends StatefulWidget {
+  final List<RecordedEvent> events;
+  final int durationMs;
+  const SongContainer({
+    super.key,
+    required this.events,
+    required this.durationMs,
+  });
+
+  @override
+  State<SongContainer> createState() => _SongContainerState();
+}
+
+class _SongContainerState extends State<SongContainer>
+    with SingleTickerProviderStateMixin {
+  late final SoLoudAudioEngine _engine;
+  late final BeatClock _clock;
+  late final InstrumentPlayer _player;
+  late final MelodySequencer _sequencer;
+  late final AnimationController _progress;
+
+  bool _ready = false;
+  bool _playing = false;
+
+  // melody ke instruments (band karne ke liye)
+  Set<String> get _instrumentIds =>
+      widget.events.map((e) => e.instrumentId).toSet();
+
+  @override
+  void initState() {
+    super.initState();
+    _engine = SoLoudAudioEngine();
+    _clock = BeatClock(bpm: 100);
+    _player = InstrumentPlayer(_engine, _clock);
+    _sequencer = MelodySequencer(_player);
+
+    _progress =
+        AnimationController(
+            vsync: this,
+            duration: Duration(
+              milliseconds: widget.durationMs <= 0 ? 1 : widget.durationMs,
+            ),
+          )
+          ..addListener(() => setState(() {}))
+          ..addStatusListener((s) {
+            if (s == AnimationStatus.completed) _onEnded();
+          });
+
+    _preload();
+  }
+
+  Future<void> _preload() async {
+    // sirf melody wale instruments ke assets load karo (fast)
+    final assets = <String>{};
+    for (final id in _instrumentIds) {
+      final pats = instrumentPatterns[id];
+      if (pats != null) {
+        for (final p in pats) {
+          assets.addAll(p);
+        }
+      }
+    }
+    if (assets.isNotEmpty) await _engine.preload(assets.toList());
+    if (mounted) setState(() => _ready = true);
+  }
+
+  void _toggle() {
+    if (!_ready || widget.events.isEmpty) return;
+    _playing ? _pause() : _play();
+  }
+
+  void _play() {
+    // end pe ho to shuru se
+    final atEnd = _progress.value >= 1.0;
+    final startMs = atEnd ? 0 : (_progress.value * widget.durationMs).round();
+    if (atEnd) _progress.value = 0;
+
+    _clock.start();
+    // sirf bache hue events, offset adjust karke
+    final remaining = widget.events
+        .where((e) => e.timeMs >= startMs)
+        .map((e) => RecordedEvent(e.timeMs - startMs, e.instrumentId))
+        .toList();
+    _sequencer.play(remaining);
+    _progress.forward(from: _progress.value);
+    setState(() => _playing = true);
+  }
+
+  void _pause() {
+    _sequencer.stop();
+    _clock.stop();
+    for (final id in _instrumentIds) {
+      _engine.stopInstrument(id); // bajti awaaz band (sources NAHI unload)
+    }
+    _progress.stop();
+    setState(() => _playing = false);
+  }
+
+  void _onEnded() {
+    _sequencer.stop();
+    _clock.stop();
+    _progress.value = 0;
+    if (mounted) setState(() => _playing = false);
+  }
+
+  String _fmt(int ms) {
+    final total = (ms / 1000).round();
+    final m = (total ~/ 60).toString().padLeft(2, '0');
+    final s = (total % 60).toString().padLeft(2, '0');
+    return '$m:$s';
+  }
+
+  @override
+  void dispose() {
+    _sequencer.stop();
+    _clock.stop();
+    _progress.dispose();
+    _engine.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
+    // idle pe total length, warna elapsed
+    final shownMs = (_playing || _progress.value > 0)
+        ? (_progress.value * widget.durationMs).round()
+        : widget.durationMs;
+
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
       margin: EdgeInsets.only(bottom: 10, left: 15, right: 15),
@@ -247,12 +396,21 @@ class SongContainer extends StatelessWidget {
       child: Row(
         children: [
           GestureDetector(
-            onTap: () {},
-            child: Image.asset(
-              'assets/png/melody_mixer/ui/play_button.png',
-              width: 53,
-              height: 53,
-            ),
+            onTap: _toggle,
+            child: _playing
+                // pause state — agar tumhare paas pause_button.png hai to
+                // isko Image.asset se swap kar lena
+                ? Image.asset('assets/png/melody_mixer/ui/pause_button.png', 
+                    width: 53,
+                    height: 53,)
+                : Opacity(
+                    opacity: _ready ? 1 : 0.5, // load hone tak halka
+                    child: Image.asset(
+                      'assets/png/melody_mixer/ui/play_button.png',
+                      width: 53,
+                      height: 53,
+                    ),
+                  ),
           ),
           const SizedBox(width: 16),
           Expanded(
@@ -264,7 +422,7 @@ class SongContainer extends StatelessWidget {
                 ClipRRect(
                   borderRadius: BorderRadius.circular(4),
                   child: LinearProgressIndicator(
-                    value: progress,
+                    value: _progress.value,
                     minHeight: 6,
                     backgroundColor: const Color(0xFFCCC8D0),
                     valueColor: const AlwaysStoppedAnimation(Color(0xFF645973)),
@@ -272,7 +430,7 @@ class SongContainer extends StatelessWidget {
                 ),
                 const SizedBox(height: 8),
                 CustomText(
-                  text: duration,
+                  text: _fmt(shownMs),
                   fontSize: 16,
                   fontFamily: 'LuckiestGuy',
                   weight: FontWeight.w400,

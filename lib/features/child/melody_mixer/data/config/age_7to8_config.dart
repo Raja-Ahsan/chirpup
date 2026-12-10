@@ -78,11 +78,13 @@ const dummyBraveQuest = QuestConfig(
 
 
 // ── Har mood ke instruments (positions/assets tum tweak karna) ──
+
+// Happy → maracas, xylophone (rainbow), trumpet
 const _happyInstruments = [
- InstrumentPlacement(
+  InstrumentPlacement(
     id: 'maracas',
     assetPath: 'assets/png/melody_mixer/instruments/maracas.png',
-    left: 0.04, top: 0.4, widthFactor: 0.5,
+    left: 0.04, top: 0.40, widthFactor: 0.50,
   ),
   InstrumentPlacement(
     id: 'xylophone',
@@ -92,75 +94,83 @@ const _happyInstruments = [
   InstrumentPlacement(
     id: 'trumpet',
     assetPath: 'assets/png/melody_mixer/instruments/trumpet.png',
-    left: 0.08, top: 0.7, widthFactor: 0.68,
+    left: 0.08, top: 0.70, widthFactor: 0.68,
   ),
 ];
 
-// const _calmInstruments = [
-//   InstrumentPlacement(
-//     id: 'keyboard',
-//     assetPath: 'assets/png/melody_mixer/instruments/keyboard.png',
-//     left: 0.07, top: 0.53, widthFactor: 0.45,
-//   ),
-//   InstrumentPlacement(
-//     id: 'chime_bars',
-//     assetPath: 'assets/png/melody_mixer/instruments/chime_bars.png',
-//     right: 0.04, top: 0.41, widthFactor: 0.41,
-//   ),
-//   InstrumentPlacement(
-//     id: 'hand_bells',
-//     assetPath: 'assets/png/melody_mixer/instruments/hand_bells.png',
-//     left: 0.48, top: 0.66, widthFactor: 0.34,
-//   ),
-// ];
-
-const _calmInstruments = [
-  // already the
-  InstrumentPlacement(id: 'keyboard', assetPath: 'assets/png/melody_mixer/instruments/keyboard.png', left: 0.06, top: 0.52, widthFactor: 0.40),
-  InstrumentPlacement(id: 'chime_bars', assetPath: 'assets/png/melody_mixer/instruments/chime_bars.png', right: 0.04, top: 0.42, widthFactor: 0.40),
-  InstrumentPlacement(id: 'hand_bells', assetPath: 'assets/png/melody_mixer/instruments/hand_bells.png', left: 0.45, top: 0.66, widthFactor: 0.30),
-  // 👇 missing — test ke liye add
-  InstrumentPlacement(id: 'xylophone', assetPath: 'assets/png/melody_mixer/instruments/xylophone.png', left: 0.10, top: 0.70, widthFactor: 0.40),
-  InstrumentPlacement(id: 'trumpet', assetPath: 'assets/png/melody_mixer/instruments/trumpet.png', left: 0.50, top: 0.80, widthFactor: 0.40),
-  InstrumentPlacement(id: 'maracas', assetPath: 'assets/png/melody_mixer/instruments/maracas.png', left: 0.02, top: 0.30, widthFactor: 0.30),
-  InstrumentPlacement(id: 'violin', assetPath: 'assets/png/melody_mixer/instruments/violin.png', right: 0.02, top: 0.72, widthFactor: 0.30),
-  InstrumentPlacement(id: 'flute', assetPath: 'assets/png/melody_mixer/instruments/flute.png', left: 0.30, top: 0.88, widthFactor: 0.30),
-  InstrumentPlacement(id: 'bass_drum', assetPath: 'assets/png/melody_mixer/instruments/bass_drum.png', left: 0.30, top: 0.55, widthFactor: 0.30),
-];
-
-const _sadInstruments = [
+// Magical → Crystal Bell Xylophone (chimebars), Golden Bell (hand_bells), Piano
+const _magicalInstruments = [
   InstrumentPlacement(
-    id: 'keyboard',
-    assetPath: 'assets/png/melody_mixer/instruments/keyboard.png',
-    left: 0.08, top: 0.55, widthFactor: 0.42,
-  ),
-  InstrumentPlacement(
-    id: 'chime_bars',
+    id: 'chimebars',
     assetPath: 'assets/png/melody_mixer/instruments/chime_bars.png',
-    right: 0.06, top: 0.48, widthFactor: 0.40,
+    right: 0.05, top: 0.48, widthFactor: 0.37, 
   ),
   InstrumentPlacement(
     id: 'hand_bells',
     assetPath: 'assets/png/melody_mixer/instruments/hand_bells.png',
-    left: 0.38, top: 0.72, widthFactor: 0.34,
+    left: 0.45, top: 0.68, widthFactor: 0.34,
+  ),
+  InstrumentPlacement(
+    id: 'piano',
+    assetPath: 'assets/png/melody_mixer/instruments/keyboard.png',
+    left: 0.08, top: 0.55, widthFactor: 0.42,
   ),
 ];
 
-const _excitedInstruments = [
+// Calm → piano, flute, violin
+const _calmInstruments = [
   InstrumentPlacement(
-    id: 'maracas',
-    assetPath: 'assets/png/melody_mixer/instruments/maracas.png',
-    left: 0.02, top: 0.34, widthFactor: 0.36,
+    id: 'piano',
+    assetPath: 'assets/png/melody_mixer/instruments/keyboard.png',
+    left: 0.04, top: 0.50, widthFactor: 0.50,
   ),
   InstrumentPlacement(
-    id: 'xylophone',
-    assetPath: 'assets/png/melody_mixer/instruments/xylophone.png',
-    left: 0.40, top: 0.52, widthFactor: 0.55,
+    id: 'flute',
+    assetPath: 'assets/png/melody_mixer/instruments/flute.png',
+    left: 0.5, top: 0.68, widthFactor: 0.4,
+  ),
+  InstrumentPlacement(
+    id: 'violin',
+    assetPath: 'assets/png/melody_mixer/instruments/violin.png',
+    right: 0.05, top: 0.3, widthFactor: 0.32,
+  ),
+];
+
+// Brave → drum, trumpet, piano
+const _braveInstruments = [
+  InstrumentPlacement(
+    id: 'drum',
+    assetPath: 'assets/png/melody_mixer/instruments/bass_drum.png',
+    left: 0.00, top: 0.55, widthFactor: 0.45,
+  ),
+  InstrumentPlacement(
+    id: 'piano',
+    assetPath: 'assets/png/melody_mixer/instruments/keyboard_2.png',
+    left: 0.42, top: 0.55, widthFactor: 0.50,
   ),
   InstrumentPlacement(
     id: 'trumpet',
     assetPath: 'assets/png/melody_mixer/instruments/trumpet.png',
-    left: 0.06, top: 0.72, widthFactor: 0.66,
+    left: 0.08, top: 0.70, widthFactor: 0.50,
+  ),
+];
+
+// Dreamy → violin, Crystal Bell Xylophone (chimebars), flute
+const _dreamyInstruments = [
+  InstrumentPlacement(
+    id: 'violin',
+    assetPath: 'assets/png/melody_mixer/instruments/violin.png',
+    right: 0.05, top: 0.3, widthFactor: 0.32,
+  ),
+  InstrumentPlacement(
+    id: 'chimebars',
+    assetPath: 'assets/png/melody_mixer/instruments/chime_bars_2.png',
+    left: 0.10, top: 0.4, widthFactor: 0.46,
+  ),
+  InstrumentPlacement(
+    id: 'flute',
+    assetPath: 'assets/png/melody_mixer/instruments/flute.png',
+    left: 0.10, top: 0.70, widthFactor: 0.50,
   ),
 ];
 
@@ -170,6 +180,7 @@ const _age7to8Moods = [
     iconAsset: 'assets/png/melody_mixer/ui/happy.png',
     cardBgAsset: 'assets/png/melody_mixer/ui/happy_card.png',
     labelColor: Color(0xFFB8860B),   // golden/brown
+    moodchipAsset: 'assets/png/melody_mixer/ui/happy_mood_chip.png',
     cardColor: Color(0xFFF6EBCB), badgeColor: Color(0xFFF4C64A),
     roomBackgroundAsset: 'assets/png/melody_mixer/backgrounds/happy_room.png',
     instruments: _happyInstruments,
@@ -180,8 +191,9 @@ const _age7to8Moods = [
     cardBgAsset: 'assets/png/melody_mixer/ui/magical_card.png',
     labelColor: Color(0xFF4E944F),   // green
     cardColor: Color(0xFFD9F0DD), badgeColor: Color(0xFF7FD68A),
+     moodchipAsset: 'assets/png/melody_mixer/ui/magical_mood_chip.png',
     roomBackgroundAsset: 'assets/png/melody_mixer/backgrounds/magical_room.png',
-    instruments: _happyInstruments,
+    instruments: _magicalInstruments,
   ),
   MoodConfig(
     id: 'calm', label: 'Calm',
@@ -189,6 +201,7 @@ const _age7to8Moods = [
     cardBgAsset: 'assets/png/melody_mixer/ui/calm_card.png',
     labelColor: Color(0xFF4A7FB5),   // blue
     cardColor: Color(0xFFDDE7F1), badgeColor: Color(0xFF75ADFF),
+    moodchipAsset: 'assets/png/melody_mixer/ui/calm_mood_chip.png',
     roomBackgroundAsset: 'assets/png/melody_mixer/backgrounds/calm_room.png',
     instruments: _calmInstruments,
   ),
@@ -198,8 +211,9 @@ const _age7to8Moods = [
     cardBgAsset: 'assets/png/melody_mixer/ui/brave_card.png',
     labelColor: Color(0xFFD9684A),   // red/orange
     cardColor: Color(0xFFF6DEDA), badgeColor: Color(0xFFE88A6F),
+    moodchipAsset: 'assets/png/melody_mixer/ui/brave_mood_chip.png',
     roomBackgroundAsset: 'assets/png/melody_mixer/backgrounds/brave_room.png',
-    instruments: _excitedInstruments,
+    instruments: _braveInstruments,
   ),
   MoodConfig(
     id: 'dreamy', label: 'Dreamy',
@@ -207,8 +221,9 @@ const _age7to8Moods = [
     cardBgAsset: 'assets/png/melody_mixer/ui/dreamy_card.png',
     labelColor: Color(0xFF8E7CC3),   // purple
     cardColor: Color(0xFFE8E3F2), badgeColor: Color(0xFFB7A8E0),
+    moodchipAsset: 'assets/png/melody_mixer/ui/dreamy_mood_chip.png',
     roomBackgroundAsset: 'assets/png/melody_mixer/backgrounds/dreamy_room.png',
-    instruments: _calmInstruments,
+    instruments: _dreamyInstruments,
   ),
 ];
 
@@ -230,5 +245,5 @@ const age7to8Config = MelodyMixerConfig(
   questsEnabled: true,
   reflectionEnabled: false,
   defaultBackgroundAsset: 'assets/png/melody_mixer/backgrounds/mood_select_bg.png',
-  moods: _age7to8Moods, 
+  moods: _age7to8Moods,
 );
