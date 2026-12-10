@@ -9,6 +9,9 @@ use App\Http\Controllers\Api\GameCategoryController;
 use App\Http\Controllers\Api\GameController;
 use App\Http\Controllers\Api\GameMoodController;
 use App\Http\Controllers\Api\GameTypeController;
+use App\Http\Controllers\Api\MelodyQuestController;
+use App\Http\Controllers\Api\MelodyReflectionController;
+use App\Http\Controllers\Api\MelodySongController;
 use App\Http\Controllers\Api\OtpController;
 use App\Http\Controllers\Api\StartGameController;
 use App\Http\Controllers\Api\YearController;
@@ -68,4 +71,18 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::put('/bookmark/{bookmark}', [BookmarkController::class, 'update']);
     Route::patch('/bookmark/{bookmark}', [BookmarkController::class, 'update']);
     Route::delete('/bookmark/{bookmark}', [BookmarkController::class, 'destroy']);
+
+    // Melody Mixer (child-scoped; :child = child slug, same as other /children routes)
+    Route::post('/children/{child:slug}/melody/songs', [MelodySongController::class, 'store']);
+    Route::get('/children/{child:slug}/melody/songs', [MelodySongController::class, 'index']);
+    Route::get('/children/{child:slug}/melody/songs/{song:public_id}', [MelodySongController::class, 'show']);
+    Route::patch('/children/{child:slug}/melody/songs/{song:public_id}', [MelodySongController::class, 'update']);
+    Route::delete('/children/{child:slug}/melody/songs/{song:public_id}', [MelodySongController::class, 'destroy']);
+
+    Route::get('/children/{child:slug}/melody/quest', [MelodyQuestController::class, 'current']);
+    Route::post('/children/{child:slug}/melody/quest/{quest:slug}/complete', [MelodyQuestController::class, 'complete']);
+
+    Route::post('/children/{child:slug}/melody/reflections', [MelodyReflectionController::class, 'store']);
+    Route::get('/children/{child:slug}/melody/reflections', [MelodyReflectionController::class, 'index']);
+    Route::delete('/children/{child:slug}/melody/reflections/{reflection:public_id}', [MelodyReflectionController::class, 'destroy']);
 });

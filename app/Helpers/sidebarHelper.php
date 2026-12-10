@@ -64,7 +64,9 @@ function sidebar_route_is_active(?string $routeName): bool
             'admin.games.create',
             'admin.games.edit',
             'admin.game-book-years.*',
-            'admin.sketches.*'
+            'admin.sketches.*',
+            'admin.melody-instruments.*',
+            'admin.melody-quests.*'
         )) {
             return false;
         }

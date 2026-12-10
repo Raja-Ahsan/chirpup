@@ -9,6 +9,8 @@ use App\Http\Controllers\Admin\GameCategoryController as AdminGameCategoryContro
 use App\Http\Controllers\Admin\GameController as AdminGameController;
 use App\Http\Controllers\Admin\GameMoodController as AdminGameMoodController;
 use App\Http\Controllers\Admin\GameTypeController as AdminGameTypeController;
+use App\Http\Controllers\Admin\MelodyInstrumentController as AdminMelodyInstrumentController;
+use App\Http\Controllers\Admin\MelodyQuestAdminController;
 use App\Http\Controllers\Admin\SketchController as AdminSketchController;
 use App\Http\Controllers\Admin\UserController as AdminUserController;
 use App\Http\Controllers\ProfileController;
@@ -87,6 +89,20 @@ Route::prefix('admin')->middleware(['auth', 'admin'])->group(function () {
     Route::delete('games/category/{gameCategory}/book-years/{gameBookYear}', [AdminGameBookYearController::class, 'destroy'])->name('admin.game-book-years.destroy');
 
     Route::get('games/category/{gameCategory}/sketches', [AdminSketchController::class, 'index'])->name('admin.sketches.index');
+
+    Route::get('games/category/{gameCategory}/melody-instruments', [AdminMelodyInstrumentController::class, 'index'])->name('admin.melody-instruments.index');
+    Route::get('games/category/{gameCategory}/melody-instruments/create', [AdminMelodyInstrumentController::class, 'create'])->name('admin.melody-instruments.create');
+    Route::post('games/category/{gameCategory}/melody-instruments', [AdminMelodyInstrumentController::class, 'store'])->name('admin.melody-instruments.store');
+    Route::get('games/category/{gameCategory}/melody-instruments/{instrument}/edit', [AdminMelodyInstrumentController::class, 'edit'])->name('admin.melody-instruments.edit');
+    Route::put('games/category/{gameCategory}/melody-instruments/{instrument}', [AdminMelodyInstrumentController::class, 'update'])->name('admin.melody-instruments.update');
+    Route::delete('games/category/{gameCategory}/melody-instruments/{instrument}', [AdminMelodyInstrumentController::class, 'destroy'])->name('admin.melody-instruments.destroy');
+
+    Route::get('games/category/{gameCategory}/melody-quests', [MelodyQuestAdminController::class, 'index'])->name('admin.melody-quests.index');
+    Route::get('games/category/{gameCategory}/melody-quests/create', [MelodyQuestAdminController::class, 'create'])->name('admin.melody-quests.create');
+    Route::post('games/category/{gameCategory}/melody-quests', [MelodyQuestAdminController::class, 'store'])->name('admin.melody-quests.store');
+    Route::get('games/category/{gameCategory}/melody-quests/{quest}/edit', [MelodyQuestAdminController::class, 'edit'])->name('admin.melody-quests.edit');
+    Route::put('games/category/{gameCategory}/melody-quests/{quest}', [MelodyQuestAdminController::class, 'update'])->name('admin.melody-quests.update');
+    Route::delete('games/category/{gameCategory}/melody-quests/{quest}', [MelodyQuestAdminController::class, 'destroy'])->name('admin.melody-quests.destroy');
 
     Route::get('game-types', [AdminGameTypeController::class, 'index'])->name('admin.game-types.index');
     Route::get('game-types/create', [AdminGameTypeController::class, 'create'])->name('admin.game-types.create');

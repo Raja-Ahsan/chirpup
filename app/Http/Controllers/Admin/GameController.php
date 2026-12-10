@@ -7,6 +7,8 @@ use App\Models\Game;
 use App\Models\GameBookYear;
 use App\Models\GameCategory;
 use App\Models\GameType;
+use App\Models\MelodyInstrument;
+use App\Models\MelodyQuest;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\File;
@@ -29,7 +31,15 @@ class GameController extends Controller
 
     public function byCategory(GameCategory $gameCategory): View|RedirectResponse
     {
-        // Both hub widgets (Games + Game Book & Year) are Creative-only.
+        if ($gameCategory->slug === 'music') {
+            return view('screens.admin.games.melody-hub', [
+                'category' => $gameCategory,
+                'instrumentsCount' => MelodyInstrument::query()->count(),
+                'questsCount' => MelodyQuest::query()->count(),
+            ]);
+        }
+
+        // Hub widgets (Games + Game Book & Year + Sketches) are Creative-only.
         if ($gameCategory->slug !== 'creative') {
             return redirect()->route('admin.games.category-games', $gameCategory);
         }

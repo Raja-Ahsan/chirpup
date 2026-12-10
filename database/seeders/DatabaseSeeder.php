@@ -30,6 +30,7 @@ class DatabaseSeeder extends Seeder
             GameTypeSeeder::class,
             GameCompleteSeeder::class,
             BookMarkSeeder::class,
+            MelodyInstrumentSeeder::class,
         ]);
     }
 }
