@@ -47,7 +47,7 @@ return new class extends Migration
             $table->id();
             $table->uuid('public_id')->unique();
             $table->foreignId('child_id')->constrained('children')->cascadeOnDelete();
-            $table->string('mood_id');
+            $table->string('mood_id')->nullable();
             $table->string('source');
             $table->string('quest_id')->nullable();
             $table->unsignedInteger('duration_ms')->default(0);

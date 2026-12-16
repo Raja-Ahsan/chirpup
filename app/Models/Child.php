@@ -116,6 +116,11 @@ class Child extends Model
         return $this->hasMany(MelodyQuestReward::class, 'child_id');
     }
 
+    public function melodySongRewards(): HasMany
+    {
+        return $this->hasMany(MelodySongReward::class, 'child_id');
+    }
+
     /**
      * @return array{stars: int, coins: int, progress_percent: int}
      */
@@ -133,9 +138,19 @@ class Child extends Model
                 ->where('child_id', $this->id)
                 ->get();
 
-        $stars = (int) $completes->sum('stars_rating') + (int) $melodyRewards->sum('stars');
+        $songRewards = $this->relationLoaded('melodySongRewards')
+            ? $this->melodySongRewards
+            : MelodySongReward::query()
+                ->where('child_id', $this->id)
+                ->get();
+
+        $stars = (int) $completes->sum('stars_rating')
+            + (int) $melodyRewards->sum('stars')
+            + (int) $songRewards->sum('stars');
         // coins and points are the same shared currency
-        $coins = (int) $completes->sum('points') + (int) $melodyRewards->sum('coins');
+        $coins = (int) $completes->sum('points')
+            + (int) $melodyRewards->sum('coins')
+            + (int) $songRewards->sum('coins');
 
         $completedSketchIds = $completes->pluck('sketche_image_id')->unique()->filter()->count();
 

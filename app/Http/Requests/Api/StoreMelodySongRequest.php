@@ -14,10 +14,24 @@ class StoreMelodySongRequest extends FormRequest
 
     public function rules(): array
     {
+        $source = (string) $this->input('source');
+
         return [
-            'moodId' => ['required', 'string', 'max:100'],
             'source' => ['required', 'string', Rule::in(['manual', 'generated', 'quest'])],
-            'questId' => ['nullable', 'string', 'max:255'],
+            // moodId required for manual/generated; optional/null for quest
+            'moodId' => [
+                Rule::requiredIf($source !== 'quest'),
+                'nullable',
+                'string',
+                'max:100',
+            ],
+            // questId required when source = quest
+            'questId' => [
+                Rule::requiredIf($source === 'quest'),
+                'nullable',
+                'string',
+                'max:255',
+            ],
             'durationMs' => ['required', 'integer', 'min:0'],
             'title' => ['nullable', 'string', 'max:255'],
             'instruments' => ['nullable', 'array'],
