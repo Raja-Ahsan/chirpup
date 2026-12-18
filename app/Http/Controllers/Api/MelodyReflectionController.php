@@ -7,6 +7,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\Api\StoreMelodyReflectionRequest;
 use App\Models\Child;
 use App\Models\MelodyReflection;
+use App\Models\MelodyReflectionReward;
 use App\Models\MelodySong;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -14,6 +15,10 @@ use Illuminate\Http\Request;
 class MelodyReflectionController extends Controller
 {
     use ResolvesOwnedChild;
+
+    private const REFLECTION_STARS = 2;
+
+    private const REFLECTION_COINS = 5;
 
     public function store(StoreMelodyReflectionRequest $request, Child $child): JsonResponse
     {
@@ -44,12 +49,21 @@ class MelodyReflectionController extends Controller
             'note' => $request->input('note'),
         ]);
 
+        MelodyReflectionReward::query()->create([
+            'child_id' => $child->id,
+            'melody_reflection_id' => $reflection->id,
+            'stars' => self::REFLECTION_STARS,
+            'coins' => self::REFLECTION_COINS,
+        ]);
+
         return response()->json([
             'id' => $reflection->public_id,
             'songId' => $song->public_id,
             'inspirationTag' => $reflection->inspiration_tag,
             'note' => $reflection->note,
             'createdAt' => optional($reflection->created_at)?->toISOString(),
+            'stars' => self::REFLECTION_STARS,
+            'coins' => self::REFLECTION_COINS,
         ], 201);
     }
 
